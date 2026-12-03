@@ -4,14 +4,16 @@ import PageShell from '@/components/PageShell';
 
 export const metadata: Metadata = {
   title: 'Download ChoreMaxx for iOS & Android',
-  description: 'Get ChoreMaxx on your iPhone, iPad, or Android phone. Free to download, free to use.',
+  description: 'Get ChoreMaxx on your iPhone or iPad from the App Store. Android is coming soon to Google Play.',
 };
 
+const APP_STORE_URL = 'https://apps.apple.com/app/id6796850110';
+
 const included = [
-  'Create unlimited households',
-  'Invite family members for free',
-  'Access all core features: Tasks, Plan, Rewards, Nova',
-  'Upload photo proof for chores',
+  'One subscription covers the whole household',
+  'Invite every family member at no extra cost',
+  'Tasks, Plan, Rewards and Poppins, your household assistant',
+  'Photo proof for chores',
   'Push notifications',
   'No ads, ever',
 ];
@@ -20,7 +22,7 @@ export default function Download() {
   return (
     <PageShell
       heading="Download ChoreMaxx"
-      sub="Available on iOS and Android. Coming to the app stores soon."
+      sub="Live on the App Store for iPhone and iPad. Android is coming soon to Google Play."
     >
       {/* Platform cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-12">
@@ -38,15 +40,16 @@ export default function Download() {
             </h2>
           </div>
           <p className="text-sm" style={{ color: 'var(--txs)' }}>
-            iOS 14 or later. Join our TestFlight beta to try it first.
+            iPhone and iPad. Free to download, with 7 days free before your household subscribes.
           </p>
           <div className="flex flex-col gap-3">
-            <button disabled className="btn-primary opacity-50 cursor-not-allowed text-sm">
-              App Store — coming soon
-            </button>
-            <button disabled className="btn-outline opacity-50 cursor-not-allowed text-sm">
-              Join TestFlight beta
-            </button>
+            <a
+              href={APP_STORE_URL}
+              className="btn-primary text-sm text-center"
+              rel="noopener noreferrer"
+              aria-label="Download ChoreMaxx on the App Store">
+              Download on the App Store
+            </a>
           </div>
         </div>
 
@@ -65,14 +68,11 @@ export default function Download() {
             </h2>
           </div>
           <p className="text-sm" style={{ color: 'var(--txs)' }}>
-            Android 12 or later. Early access available now.
+            Android phones and tablets. We&rsquo;re finishing the Android version now.
           </p>
           <div className="flex flex-col gap-3">
             <button disabled className="btn-primary opacity-50 cursor-not-allowed text-sm">
               Google Play — coming soon
-            </button>
-            <button disabled className="btn-outline opacity-50 cursor-not-allowed text-sm">
-              Early access
             </button>
           </div>
         </div>
@@ -81,7 +81,7 @@ export default function Download() {
       {/* Included features */}
       <div className="glass-card p-8 mb-10">
         <h2 className="font-bold text-xl mb-6" style={{ color: 'var(--tx)' }}>
-          What is included — free
+          What&rsquo;s included
         </h2>
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {included.map((item) => (
