@@ -35,8 +35,8 @@ const flow = [
   },
   {
     n: '06',
-    title: 'Let Nova help',
-    body: 'Nova delivers a morning brief: who is overloaded, what is overdue, what is coming up. She suggests task reassignments. You review and approve. Nova never acts alone.',
+    title: 'Let Poppins help',
+    body: 'Poppins delivers a morning brief: who is overloaded, what is overdue, what is coming up. She suggests task reassignments. You review and approve. Poppins never acts alone.',
   },
 ];
 

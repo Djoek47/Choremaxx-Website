@@ -4,8 +4,8 @@ import PageShell from '@/components/PageShell';
 import { AppleLogo, Moji } from '@/components/Brand';
 
 export const metadata: Metadata = {
-  title: 'ChoreMaxx Features — Tasks, Plan, Rewards, Nova',
-  description: 'Explore every module of ChoreMaxx: Tasks, Plan, Rewards, Nova, and more.',
+  title: 'ChoreMaxx Features — Tasks, Plan, Rewards, Poppins',
+  description: 'Explore every module of ChoreMaxx: Tasks, Plan, Rewards, Poppins, and more.',
 };
 
 const features = [
@@ -25,14 +25,14 @@ const features = [
     details: ['XP system', 'Custom reward shop', 'Tier progression (12 levels)', 'Live leaderboard', 'Achievement badges', 'Streak tracking'],
   },
   {
-    label: 'Nova AI',
+    label: 'Poppins AI',
     desc: 'Your AI co-manager. Daily briefings, task rebalancing, and smart recommendations — you always approve.',
     details: ['Morning briefing', 'Load balancing suggestions', 'Predictive recommendations', 'Natural language chat', 'Privacy-first on-device mode'],
   },
   {
     label: 'Home',
-    desc: 'Household command center. Momentum score, task queue, Nova briefing, and quick actions at a glance.',
-    details: ['Live momentum score', "Today's tasks at a glance", 'Nova AI briefing', 'Quick task actions', 'Urgency tracking'],
+    desc: 'Household command center. Momentum score, task queue, Poppins briefing, and quick actions at a glance.',
+    details: ['Live momentum score', "Today's tasks at a glance", 'Poppins AI briefing', 'Quick task actions', 'Urgency tracking'],
   },
   {
     label: 'Groceries',
@@ -52,7 +52,7 @@ const look: Record<string, { moji: string; tint: string; deep: string; art: stri
   Tasks:       { moji: 'broom',    tint: '#FBE3D6', deep: '#D85A30', art: ['broom', 'trashBag', 'shirt', 'bed', 'toothbrush', 'tools'] },
   Plan:        { moji: 'calendar', tint: '#DDEBFA', deep: '#378ADD', art: ['calendar', 'car', 'school', 'sunrise', 'clapper', 'pizza'] },
   Rewards:     { moji: 'trophy',   tint: '#FFEBCB', deep: '#C98C1C', art: ['trophy', 'medal', 'gem', 'crown', 'fire', 'gift'] },
-  'Nova AI':   { moji: 'sparkles', tint: '#E4E1F8', deep: '#7F77DD', art: ['sparkles', 'poppins', 'star', 'mic', 'book', 'check'] },
+  'Poppins AI':   { moji: 'sparkles', tint: '#E4E1F8', deep: '#7F77DD', art: ['sparkles', 'poppins', 'star', 'mic', 'book', 'check'] },
   Home:        { moji: 'heartHome', tint: '#FBDDE6', deep: '#C0476E', art: ['heartHome', 'sofa', 'plant', 'paw', 'candle', 'home'] },
   Groceries:   { moji: 'cart',     tint: '#DDF1E7', deep: '#2E9E74', art: ['cart', 'milk', 'bread', 'apple', 'cheese', 'carrot'] },
 };

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { AppStoreBadge, Moji, PlatformGlyph } from '@/components/Brand';
 import { AppHomeScreen, Orb, Phone } from '@/components/Phone';
+import StoreGallery from '@/components/site/StoreGallery';
 
 const DeadlineDemo = dynamic(() => import('@/components/home/DeadlineDemo'));
 const SupportFaq = dynamic(() => import('@/components/support/SupportFaq'));
@@ -493,6 +494,19 @@ export default function HomeClient() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ── IN THE APP ───────────────────────────────────────────────────── */}
+      <section id="screens" className="section">
+        <div className="container-page flex flex-col gap-8">
+          <div className="max-w-2xl">
+            <h2 className="text-balance">See it on the phone</h2>
+            <p className="text-lg leading-relaxed mt-3" style={{ color: MUTED }}>
+              Real screens from the app, the same ones on our App Store page.
+            </p>
+          </div>
+          <StoreGallery width={240} />
         </div>
       </section>
 

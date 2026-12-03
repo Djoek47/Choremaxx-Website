@@ -10,11 +10,11 @@ export const metadata: Metadata = {
 };
 
 const modules = [
-  { title: 'Home Dashboard',  desc: 'Household momentum, today\'s work, Nova briefing, and quick actions.' },
+  { title: 'Home Dashboard',  desc: 'Household momentum, today\'s work, Poppins briefing, and quick actions.' },
   { title: 'Tasks',           desc: 'Create, assign, track, and complete work with difficulty levels and photo proof.' },
   { title: 'Plan',            desc: 'All household events, tasks, and itineraries in one calendar view.' },
   { title: 'Rewards',         desc: 'XP system, reward shop, tier progression, leaderboards, and badges.' },
-  { title: 'Nova AI',         desc: 'AI co-manager: daily briefings, smart suggestions, load monitoring.' },
+  { title: 'Poppins AI',         desc: 'AI co-manager: daily briefings, smart suggestions, load monitoring.' },
 ];
 
 const whoFor = [
@@ -54,7 +54,7 @@ export default function HouseholdOS() {
           {[
             ['Centralized',   'No jumping between apps. Everything is here.'],
             ['Interconnected','Tasks sync to calendar. Rewards connect to XP. Everything flows.'],
-            ['Intelligent',   'Nova learns household patterns and suggests improvements.'],
+            ['Intelligent',   'Poppins learns household patterns and suggests improvements.'],
             ['Fair',          'Rules engine ensures transparent, enforceable expectations.'],
           ].map(([strong, rest]) => (
             <li key={strong} className="text-sm text-[#5A4438] flex items-start gap-2">
