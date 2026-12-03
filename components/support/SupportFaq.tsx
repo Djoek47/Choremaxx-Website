@@ -3,34 +3,15 @@
 import { useState } from 'react';
 
 const FAQ: { q: string; a: string }[] = [
-  {
-    q: 'Who can assign tasks?',
-    a: 'Admins only — up to two per household. The paying admin decides who the second one is. Sidekicks complete their own tasks; nobody can mark someone else’s work as done.',
-  },
-  {
-    q: 'Can my children claim a reward without my approval?',
-    a: 'Only if you set that reward to grant instantly, and only after the day’s tasks and homework are finished. Anything set to require approval still comes to you. Sidekicks can also propose a new reward occasionally — you decide whether it becomes real.',
-  },
-  {
-    q: 'Does ChoreMaxx send money?',
-    a: 'No. It’s not a payment platform and it never connects to your bank. Allowance is approved and recorded in the app; you pay them however you already do.',
-  },
-  {
-    q: 'What happens if a task gets missed?',
-    a: 'Finished after the deadline but before 11:59pm, it earns reduced XP and keeps the streak. After 11:59pm it expires and can’t be completed. Expired tasks sit in their own tab for a week, then clear out.',
-  },
-  {
-    q: 'Do I have to check every completed chore?',
-    a: 'No. XP lands when your child taps Complete. If you want to verify, request a photo on that task. Homework proof can be set as required, per child.',
-  },
-  {
-    q: 'Can I turn it off for a vacation?',
-    a: 'Recess pauses tasks and freezes every streak where it stands.',
-  },
-  {
-    q: 'Is my family’s data safe?',
-    a: 'Household data is encrypted, we don’t sell it, and you can export or delete all of it from inside the app.',
-  },
+  { q: 'Who can assign tasks?', a: 'Admins — two per household. Sidekicks complete their own tasks.' },
+  { q: 'What happens if a task gets missed?', a: 'Late but before midnight: less XP, streak kept. After midnight it expires.' },
+  { q: 'Do I have to check every chore?', a: 'No. XP lands when they tap Complete. Ask for a photo if you want proof.' },
+  { q: 'Can kids share one phone or tablet?', a: 'Yes. Each family member taps their own profile and gets their own view.' },
+  { q: 'What are Poppins tokens?', a: 'Poppins runs on tokens. Subscribers get 300 a month; top-up packs never expire. Kids never see Poppins.' },
+  { q: 'Does ChoreMaxx move money?', a: 'No. Allowance is a tracker. You pay it your way.' },
+  { q: 'Going on vacation?', a: 'Turn on Recess. Tasks pause and every streak freezes.' },
+  { q: 'Is there an Android version?', a: 'It’s on the way. iPhone and iPad today.' },
+  { q: 'Is my family’s data safe?', a: 'It’s encrypted, never sold, and you can export or delete it in the app.' },
 ];
 
 export default function SupportFaq() {

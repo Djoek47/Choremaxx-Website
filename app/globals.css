@@ -439,7 +439,7 @@ html[data-appearance='night'] .chip {
   color: var(--txs) !important;
 }
 html[data-appearance='night'] .paper-dots { opacity: 0.28; }
-html[data-appearance='night'] .blob { opacity: 0.22 !important; filter: saturate(0.85); }
+html[data-appearance='night'] .blob { opacity: 0.22 !important; filter: blur(70px) saturate(0.85); }
 html[data-appearance='night'] .bg-white { background: var(--bgs) !important; }
 html[data-appearance='night'] .text-white { color: #fff !important; }
 html[data-appearance='night'] details,

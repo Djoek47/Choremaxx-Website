@@ -14,21 +14,21 @@ const TONE = { good: '#2E9E74', warn: '#EF9F27', bad: '#E0465E' };
 const OUTCOMES: Outcome[] = [
   {
     key: 'ontime', time: '7:40 PM', label: 'Before deadline', title: 'On time', xp: '+40 XP', tone: TONE.good,
-    body: 'Full XP the instant they tap Complete — no waiting on you to approve it. The streak ticks to 13 and the task closes out for the night. If it looks suspiciously clean, request a photo afterward.',
+    body: 'Full XP, instantly. Streak goes to 13.',
     weekXp: '1,460', bar: 74, streak: '13 days', streakTone: TONE.good, state: 'Complete', crown: 'Liam leads',
-    poppins: 'Poppins: kitchen is closed out for tonight. Nothing overdue.',
+    poppins: 'Poppins: kitchen’s done for tonight.',
   },
   {
     key: 'late', time: '10:15 PM', label: 'After deadline', title: 'Late Credit', xp: '+16 XP', tone: TONE.warn,
-    body: 'Past the 8:00 PM deadline but before 11:59 PM, so it earns reduced XP and the streak survives at 13 days. The app records it as late, and that shows up in their Champion’s Record.',
+    body: 'After 8:00 PM, before midnight. Less XP, streak kept.',
     weekXp: '1,436', bar: 70, streak: '13 days · late', streakTone: TONE.warn, state: 'Late', crown: 'Liam leads',
-    poppins: 'Poppins: logged late. Want a reminder 30 minutes before tomorrow’s deadline?',
+    poppins: 'Poppins: logged late. Remind him tomorrow?',
   },
   {
     key: 'expired', time: 'Never', label: 'Left overnight', title: 'Expired', xp: '0 XP', tone: TONE.bad,
-    body: 'After 11:59 PM the task expires and can’t be completed at all. No XP, and the 12-day streak breaks. Expired tasks sit in their own tab for a week, then clear out.',
+    body: 'Past midnight it expires. No XP. Streak breaks.',
     weekXp: '1,420', bar: 66, streak: 'Broken', streakTone: TONE.bad, state: 'Expired', crown: 'Emma takes it',
-    poppins: 'Poppins: streak broken. Streak Rescue is available for 210 XP.',
+    poppins: 'Poppins: streak broken. Rescue for 210 XP?',
   },
 ];
 
@@ -56,7 +56,7 @@ export default function DeadlineDemo() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: 20, borderRadius: 22, background: 'color-mix(in srgb,var(--bg) 70%,transparent)', border: '1px solid var(--bd)' }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: 16, fontWeight: 650, letterSpacing: '-.02em', color: 'var(--tx)' }}>Load the dishwasher</p>
-            <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--txm)' }}>Kitchen · daily · assigned to Liam · deadline 8:00 PM</p>
+            <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--txm)' }}>Liam · daily · due 8:00 PM</p>
           </div>
           <span style={{ flexShrink: 0, padding: '6px 12px', borderRadius: 999, background: 'var(--p)', color: '#fff', fontSize: 12.5, fontWeight: 650 }}>40 XP</span>
         </div>
@@ -99,7 +99,7 @@ export default function DeadlineDemo() {
           {o.key === 'expired' && !rescued ? (
             <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--bd)', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <p style={{ margin: 0, flex: 1, minWidth: 180, fontSize: 13.5, lineHeight: 1.5, color: 'var(--txm)' }}>
-                Streak Rescue: pay 210 XP — part of this week&rsquo;s earnings — and the 12 days stand. Miss three days and it&rsquo;s gone for good.
+                Streak Rescue: 210 XP brings it back.
               </p>
               <button
                 type="button"
@@ -117,7 +117,7 @@ export default function DeadlineDemo() {
 
           {o.key === 'expired' && rescued ? (
             <p style={{ margin: '16px 0 0', paddingTop: 16, borderTop: '1px solid var(--bd)', fontSize: 13.5, fontWeight: 600, color: 'var(--p)' }}>
-              Streak saved at 12 days. 210 XP gone. They won&rsquo;t do that twice.
+              Saved. 210 XP gone.
             </p>
           ) : null}
         </div>
@@ -158,7 +158,7 @@ export default function DeadlineDemo() {
             <svg width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" /></svg>
           </span>
           <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--txm)' }}>
-            {o.key === 'expired' && rescued ? 'Poppins: streak restored at 12 days. 210 XP deducted.' : o.poppins}
+            {o.key === 'expired' && rescued ? 'Poppins: streak restored.' : o.poppins}
           </p>
         </div>
       </div>

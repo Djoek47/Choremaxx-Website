@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
+import './v3.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PaletteProvider from '@/components/theme/PaletteProvider';

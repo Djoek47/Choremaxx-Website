@@ -9,7 +9,7 @@ import { usePalette } from '@/components/theme/PaletteProvider';
 const LINKS = [
   { href: '/features', label: 'Features' },
   { href: '/how-it-works', label: 'How it works' },
-  { href: '/#pricing', label: 'Pricing' },
+  { href: '/pricing', label: 'Pricing' },
   { href: '/support', label: 'Support' },
 ];
 
