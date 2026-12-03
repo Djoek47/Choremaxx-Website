@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 
 import { Moji, PlatformGlyph } from '@/components/Brand';
@@ -6,11 +8,11 @@ import FeatureGrid from '@/components/v3/FeatureGrid';
 import PageHero from '@/components/v3/PageHero';
 import Rise from '@/components/v3/Rise';
 
-export const metadata: Metadata = {
-  title: 'ChoreMaxx Features — Tasks, Rewards, Groceries, Poppins',
-  description: 'Every part of ChoreMaxx on real screens: tasks, rankings, rewards, groceries, Smart Trips, Poppins, Household Health and shared devices.',
-  alternates: { canonical: 'https://www.choremaxx.app/features' },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'Features: Chores, Rewards, Groceries & Poppins AI',
+  description: 'Every part of ChoreMaxx on real screens: chores and XP, rankings, rewards, a grocery list sorted by aisle, Smart Trips, Poppins AI and shared-device profiles.',
+  path: '/features',
+});
 
 const ROLES = [
   { moji: 'crown', role: 'Admins', tint: 'var(--tint-2)', can: [['broom', 'Assign'], ['gift', 'Reward'], ['poppins', 'Poppins'], ['numbers', 'Health']] },
@@ -20,7 +22,7 @@ const ROLES = [
 export default function Features() {
   return (
     <div style={{ background: 'var(--bg)', overflowX: 'clip' }}>
-      <PageHero kicker="Features" title="Tap any screen." sub="Every part of the app, explained by the app." mojis={['cart', 'crown', 'poppins', 'broom']} />
+      <PageHero crumb={{ name: 'Features', path: '/features' }} kicker="Features" title="Tap any screen." sub="Every part of the app, explained by the app." mojis={['cart', 'crown', 'poppins', 'broom']} />
 
       <section className="container-page pb-20 sm:pb-28">
         <FeatureGrid />

@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import LegalDocument from '@/components/LegalDocument';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service — ChoreMaxx',
-  description: 'ChoreMaxx terms of service.',
+  title: 'Terms of Service',
+  description: 'The terms for using ChoreMaxx: accounts and households, acceptable use, Poppins AI and paid plans.',
   alternates: { canonical: 'https://www.choremaxx.app/terms' },
   robots: 'index, follow',
 };

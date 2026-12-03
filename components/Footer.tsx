@@ -16,6 +16,16 @@ const columns = [
     ],
   },
   {
+    heading: 'Guides',
+    links: [
+      { label: 'Family chore app',     href: '/family-chore-app'          },
+      { label: 'Chore app for kids',   href: '/chore-app-for-kids'        },
+      { label: 'Allowance tracker',    href: '/allowance-tracker-for-kids' },
+      { label: 'Grocery list app',     href: '/family-grocery-list-app'   },
+      { label: 'AI family organizer',  href: '/ai-family-organizer'       },
+    ],
+  },
+  {
     heading: 'Company',
     links: [
       { label: 'About',   href: '/about'   },
@@ -46,7 +56,7 @@ export default function Footer() {
       <div className="container-page py-16">
 
         {/* Main grid: brand + 3 link columns + newsletter */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-10 mb-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-10 mb-14">
 
           {/* Brand column */}
           <div className="md:col-span-1 flex flex-col gap-5">

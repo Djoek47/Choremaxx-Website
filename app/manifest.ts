@@ -6,10 +6,11 @@ import type { MetadataRoute } from 'next';
  * use the Coral default brand tokens (see app/globals.css). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'ChoreMaxx — AI Household Operating System',
+    name: 'ChoreMaxx: Family Chore App',
     short_name: 'ChoreMaxx',
     description:
-      'Run your household together. AI-powered task management, rewards, and family coordination in one calm place.',
+      'The family chore app. Assign chores, earn XP and streaks, win the weekly Crown, track allowance and share a grocery list.',
+    id: '/',
     start_url: '/',
     scope: '/',
     display: 'standalone',
@@ -17,7 +18,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#D85A30',
     lang: 'en',
     dir: 'ltr',
-    categories: ['productivity', 'lifestyle', 'utilities'],
+    categories: ['lifestyle', 'productivity', 'kids', 'family'],
     icons: [
       { src: '/icon-light-32x32.png', sizes: '32x32', type: 'image/png' },
       {

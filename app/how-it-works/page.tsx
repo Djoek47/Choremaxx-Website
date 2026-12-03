@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+
+import { pageMeta } from '@/lib/seo';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 
@@ -9,11 +11,11 @@ import Steps from '@/components/v3/Steps';
 
 const DeadlineDemo = dynamic(() => import('@/components/home/DeadlineDemo'));
 
-export const metadata: Metadata = {
-  title: 'How ChoreMaxx works',
-  description: 'Bring the family in, pick the chores, they tap Complete, they cash it in. Four steps, real screens.',
-  alternates: { canonical: 'https://www.choremaxx.app/how-it-works' },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'How ChoreMaxx Works: Assign, Complete, Earn',
+  description: 'Four steps: bring the family in, pick from 150 chores, kids tap Complete for instant XP, then cash it in for rewards. See each step on real screens.',
+  path: '/how-it-works',
+});
 
 const RULES: [string, string][] = [
   ['calendar', 'One deadline'],
@@ -26,7 +28,7 @@ const RULES: [string, string][] = [
 export default function HowItWorks() {
   return (
     <div style={{ background: 'var(--bg)', overflowX: 'clip' }}>
-      <PageHero kicker="How it works" title="Four steps. Then it holds." mojis={['broom', 'sparkles', 'trophy', 'gift']}>
+      <PageHero crumb={{ name: 'How it works', path: '/how-it-works' }} kicker="How it works" title="Four steps. Then it holds." mojis={['broom', 'sparkles', 'trophy', 'gift']}>
         <div className="flex flex-wrap justify-center gap-2">
           {['Invite', 'Assign', 'Complete', 'Reward'].map((t, i) => (
             <span key={t} className="pill" style={{ paddingRight: 16 }}>

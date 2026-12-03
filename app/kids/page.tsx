@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
+
+import { pageMeta } from '@/lib/seo';
 import LegalDocument from '@/components/LegalDocument';
 
-export const metadata: Metadata = {
-  title: 'Kids & Parental Controls — ChoreMaxx',
-  description: 'How ChoreMaxx works for kids and families. Parental controls built-in.',
-  alternates: { canonical: 'https://www.choremaxx.app/kids' },
-  robots: 'index, follow',
-};
+export const metadata: Metadata = pageMeta({
+  title: 'ChoreMaxx for Kids: Safety & Parental Controls',
+  description: 'How ChoreMaxx keeps kids safe: parent-controlled invites, no chat or social feed, and an AI assistant kids never see.',
+  path: '/kids',
+});
 
 export default function Kids() {
   return (

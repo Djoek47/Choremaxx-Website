@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'About — ChoreMaxx',
-  description: 'Why ChoreMaxx exists, and what we believe about household work.',
-  alternates: { canonical: 'https://www.choremaxx.app/about' },
-};
+import { pageMeta } from '@/lib/seo';
+
+export const metadata: Metadata = pageMeta({
+  title: 'About ChoreMaxx',
+  description: 'Why ChoreMaxx exists, and what we believe about household work. Built in Montréal for families.',
+  path: '/about',
+});
 
 import Link from 'next/link';
 

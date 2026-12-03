@@ -1,0 +1,38 @@
+# ChoreMaxx
+
+> ChoreMaxx is a family chore app for iPhone and iPad. Parents assign chores, kids tap Complete to earn XP, and streaks, a weekly Crown, rewards, an allowance tracker, a shared grocery list and an AI assistant called Poppins keep everyone on track. Also written Choremaxx or Chore Maxx. Built in Montréal.
+
+ChoreMaxx is for families only (parents and the kids who live with them), not roommates or teams. It is available on the App Store for iPhone and iPad. An Android version is on the way.
+
+## Key facts
+- Price: 7 days free, then $6.99 per month or $49.99 per year (40% off monthly). One subscription covers the whole household. Billed through Apple.
+- Chores: 150 ready-made chores across 15 categories, plus custom chores. Homework has its own tab.
+- Points: XP lands instantly when a child taps Complete. Daily tasks build streaks. Late Credit gives reduced XP for work finished after the deadline but before midnight. Streak Rescue buys back a missed day with XP. Recess freezes every streak while a family is away.
+- Competition: The Week's Crown (highest XP of the week), The Monthly Sovereign (highest XP of the month), and a Champion's Record.
+- Rewards: a reward library plus custom rewards, each set to grant instantly or need parent approval.
+- Allowance: tracked only. ChoreMaxx is not a payment app, never connects to a bank and never moves money.
+- Groceries: a shared list that sorts items by aisle and shows them in walking order. Smart Trips plans one route for the day's errands.
+- Poppins: the AI assistant for parents. Parents talk or type and Poppins can assign chores, add groceries and plan errands. Kids never see Poppins. It runs on tokens: 300 included per month, with top-up packs of 200 ($1.99), 700 ($4.99) and 2,000 ($9.99) that never expire.
+- Roles: up to two Admins per household. Everyone else joins as a Sidekick through a personal invite link. Kids can share one device and switch profiles.
+- Safety: no chat and no social feed. Household data is encrypted and never sold, and can be exported or deleted in the app.
+- App Store: https://apps.apple.com/app/id6796850110
+- Support: support@choremaxx.app. Privacy: privacy@choremaxx.app.
+
+## Pages
+- [Home](https://www.choremaxx.app/): what ChoreMaxx is and a tour of the app
+- [Features](https://www.choremaxx.app/features): every screen explained
+- [How it works](https://www.choremaxx.app/how-it-works): four steps from invite to reward
+- [Pricing](https://www.choremaxx.app/pricing): plans, included features and Poppins token packs
+- [Download](https://www.choremaxx.app/download): App Store link and Android status
+- [Family chore app](https://www.choremaxx.app/family-chore-app)
+- [Chore app for kids](https://www.choremaxx.app/chore-app-for-kids)
+- [Allowance tracker for kids](https://www.choremaxx.app/allowance-tracker-for-kids)
+- [Family grocery list app](https://www.choremaxx.app/family-grocery-list-app)
+- [AI family organizer (Poppins)](https://www.choremaxx.app/ai-family-organizer)
+- [Family household app](https://www.choremaxx.app/household-os)
+- [Kids and safety](https://www.choremaxx.app/kids)
+- [Support](https://www.choremaxx.app/support)
+- [Privacy](https://www.choremaxx.app/privacy) and [Terms](https://www.choremaxx.app/terms)
+
+## Optional
+- [Sitemap](https://www.choremaxx.app/sitemap.xml)

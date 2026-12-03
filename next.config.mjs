@@ -6,6 +6,17 @@ const nextConfig = {
   async headers() {
     return [
       {
+        /* Only www.choremaxx.app should be indexed. The vercel.app aliases and preview URLs serve the
+         * same pages, so they are marked noindex to keep all ranking on the real domain. */
+        source: '/:path*',
+        has: [{ type: 'host', value: '(?<h>.*\\.vercel\\.app)' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/llms.txt',
+        headers: [{ key: 'Content-Type', value: 'text/plain; charset=utf-8' }, { key: 'Cache-Control', value: 'public, max-age=3600' }],
+      },
+      {
         source: '/.well-known/apple-app-site-association',
         headers: [
           { key: 'Content-Type', value: 'application/json' },

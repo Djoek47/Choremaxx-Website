@@ -4,10 +4,13 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { AppStoreBadge, Moji, PlatformGlyph } from '@/components/Brand';
+import JsonLd from '@/components/seo/JsonLd';
 import Rise from '@/components/v3/Rise';
 import { Screen } from '@/components/v3/Screen';
 import Tour from '@/components/v3/Tour';
 import type { ScreenKey } from '@/lib/screens';
+import { COMMON_FAQ, DEFINITION, faqLd } from '@/lib/seo';
+import { LANDINGS } from '@/lib/landing';
 
 const TOAST = [
   { moji: 'sparkles', text: 'Liam · +40 XP', side: 'l' },
@@ -93,7 +96,7 @@ export default function HomeClient() {
             <div className="flex flex-col gap-6 max-w-xl">
               <div className="chip self-start hero-in" style={{ animationDelay: '.05s' }}>
                 <Moji name="heartHome" size={18} />
-                For families
+                Family chore app
               </div>
               <h1 className="text-balance hero-in" style={{ animationDelay: '.12s' }}>
                 Your house. Your{' '}
@@ -223,6 +226,37 @@ export default function HomeClient() {
               <Link href="/pricing" className="btn-primary mt-2">See what’s included</Link>
             </div>
           </Rise>
+        </div>
+      </section>
+
+      {/* ── ANSWERS (crawlable definition + FAQ) ──────────── */}
+      <section id="faq" className="section" style={{ background: 'var(--bgs)' }}>
+        <JsonLd data={faqLd(COMMON_FAQ)} />
+        <div className="container-page max-w-3xl">
+          <Rise className="text-center mb-8">
+            <p className="eyebrow mb-3">What is ChoreMaxx?</p>
+            <p className="text-lg sm:text-xl font-semibold leading-relaxed text-pretty" style={{ color: 'var(--txs)' }}>{DEFINITION}</p>
+          </Rise>
+          <div className="flex flex-col gap-3">
+            {COMMON_FAQ.slice(1).map((f, i) => (
+              <Rise key={f.q} delay={i * 0.05}>
+                <details className="group rounded-[22px] px-5 py-4" style={{ background: 'var(--bg)', border: '1px solid var(--bd)', boxShadow: '0 4px 0 var(--bd)' }}>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4" style={{ color: 'var(--tx)' }}>
+                    <h3 className="text-base font-extrabold" style={{ color: 'var(--tx)' }}>{f.q}</h3>
+                    <span className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-open:rotate-45" style={{ background: 'var(--pl)', color: 'var(--p)' }} aria-hidden>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                    </span>
+                  </summary>
+                  <p className="mt-3 text-base leading-relaxed" style={{ color: 'var(--txm)' }}>{f.a}</p>
+                </details>
+              </Rise>
+            ))}
+          </div>
+          <nav aria-label="Guides" className="flex flex-wrap justify-center gap-2 mt-10">
+            {LANDINGS.map((l) => (
+              <Link key={l.slug} href={`/${l.slug}`} className="pill">{l.crumb}</Link>
+            ))}
+          </nav>
         </div>
       </section>
 

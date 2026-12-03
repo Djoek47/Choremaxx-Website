@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import LegalDocument from '@/components/LegalDocument';
 
 export const metadata: Metadata = {
-  title: 'Cookie Notice — ChoreMaxx',
-  description: 'ChoreMaxx cookie and storage notice.',
+  title: 'Cookie Notice',
+  description: 'Which essential cookies and local storage the ChoreMaxx website uses, and what we will ask before adding any tracking.',
   alternates: { canonical: 'https://www.choremaxx.app/cookies' },
   robots: 'index, follow',
 };

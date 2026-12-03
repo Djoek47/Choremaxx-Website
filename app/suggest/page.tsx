@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
+
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 
 import ContactFormV2 from '@/components/forms/ContactFormV2';
 import PageShell from '@/components/PageShell';
 
-export const metadata: Metadata = {
-  title: 'Suggest an improvement — ChoreMaxx',
+export const metadata: Metadata = pageMeta({
+  title: 'Suggest a ChoreMaxx Feature',
   description: 'Share a product idea or improvement for ChoreMaxx. We read every suggestion.',
-  alternates: { canonical: 'https://www.choremaxx.app/suggest' },
-};
+  path: '/suggest',
+});
 
 export default function SuggestPage() {
   return (

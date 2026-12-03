@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import LegalDocument from '@/components/LegalDocument';
 
 export const metadata: Metadata = {
-  title: 'Copyright — ChoreMaxx',
-  description: 'ChoreMaxx copyright and intellectual property information.',
+  title: 'Copyright Notice',
+  description: 'Copyright and trademark notice for ChoreMaxx: product names, logos, UI and content are owned by ChoreMaxx or its licensors.',
   alternates: { canonical: 'https://www.choremaxx.app/copyright' },
   robots: 'index, follow',
 };

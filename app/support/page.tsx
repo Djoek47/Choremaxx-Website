@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
+
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 
 import ContactFormV2 from '@/components/forms/ContactFormV2';
 import PageShell from '@/components/PageShell';
 import SupportFaq from '@/components/support/SupportFaq';
 
-export const metadata: Metadata = {
-  title: 'Support — ChoreMaxx',
-  description: 'Help with ChoreMaxx. We read every message and respond within 24 hours.',
-  alternates: { canonical: 'https://www.choremaxx.app/support' },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'ChoreMaxx Support & Help Center',
+  description: 'Help with ChoreMaxx: answers on chores, XP, rewards, Poppins and billing. We read every message and reply within 24 hours.',
+  path: '/support',
+});
 
 export default function SupportPage() {
   return (

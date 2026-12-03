@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import LegalDocument from '@/components/LegalDocument';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — ChoreMaxx',
-  description: 'ChoreMaxx privacy policy. Your data, your control.',
+  title: 'Privacy Policy',
+  description: 'How ChoreMaxx collects, uses and protects family data. We never sell personal data, and you can export or delete it any time.',
   alternates: { canonical: 'https://www.choremaxx.app/privacy' },
   robots: 'index, follow',
 };

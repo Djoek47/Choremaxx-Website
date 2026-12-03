@@ -1,22 +1,24 @@
 import type { Metadata } from 'next';
 
+import { pageMeta } from '@/lib/seo';
+
 import { AndroidLogo, AppleLogo, AppStoreBadge, Moji } from '@/components/Brand';
 import PageHero from '@/components/v3/PageHero';
 import Rise from '@/components/v3/Rise';
 import ScreenStrip from '@/components/v3/ScreenStrip';
 
-export const metadata: Metadata = {
-  title: 'Download ChoreMaxx',
-  description: 'Get ChoreMaxx on the App Store for iPhone and iPad. Android is on the way.',
-  alternates: { canonical: 'https://www.choremaxx.app/download' },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'Download ChoreMaxx for iPhone & iPad',
+  description: 'Get the ChoreMaxx family chore app on the App Store for iPhone and iPad. 7 days free. The Android version is on the way.',
+  path: '/download',
+});
 
 const APP_STORE_URL = 'https://apps.apple.com/app/id6796850110';
 
 export default function Download() {
   return (
     <div style={{ background: 'var(--bg)', overflowX: 'clip' }}>
-      <PageHero kicker="Download" title="Get ChoreMaxx." sub="7 days free. One subscription covers the whole house." mojis={['heartHome', 'sparkles', 'gift', 'star']} />
+      <PageHero crumb={{ name: 'Download', path: '/download' }} kicker="Download" title="Get ChoreMaxx." sub="7 days free. One subscription covers the whole house." mojis={['heartHome', 'sparkles', 'gift', 'star']} />
 
       <section className="container-page pb-16 grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
         <Rise from="left">

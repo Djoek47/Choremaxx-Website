@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
+
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 
 import ContactFormV2 from '@/components/forms/ContactFormV2';
 import PageShell from '@/components/PageShell';
 
-export const metadata: Metadata = {
-  title: 'Contact — ChoreMaxx',
-  description: 'Support, privacy requests, press or partnerships. We reply within 24 hours.',
-  alternates: { canonical: 'https://www.choremaxx.app/contact' },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'Contact ChoreMaxx',
+  description: 'Support, privacy requests, press or partnerships. Email the ChoreMaxx team and we reply within 24 hours.',
+  path: '/contact',
+});
 
 const DESKS = [
   { title: 'Support', body: 'Something broken, or a question about how the app behaves.', mail: 'support@choremaxx.app' },

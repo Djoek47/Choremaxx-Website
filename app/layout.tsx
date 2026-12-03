@@ -5,9 +5,9 @@ import './v3.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PaletteProvider from '@/components/theme/PaletteProvider';
+import JsonLd from '@/components/seo/JsonLd';
+import { KEYWORDS, SITE_URL, siteGraph } from '@/lib/seo';
 
-const SITE_URL = 'https://www.choremaxx.app';
-const APP_STORE_URL = 'https://apps.apple.com/app/id6796850110';
 
 /* Google Search Console ownership. Set GOOGLE_SITE_VERIFICATION in Vercel
  * (Project → Settings → Environment Variables) to the token from the
@@ -29,36 +29,42 @@ const DEFAULT_PALETTE = 'coral';
 const TAB_ICON_DAY = '/brand/icons/icon-coral.png';
 
 export const metadata: Metadata = {
-  title: 'ChoreMaxx — The chore app for families with standards',
+  title: {
+    default: 'ChoreMaxx: Family Chore App with Rewards & Groceries',
+    template: '%s | ChoreMaxx',
+  },
   description:
-    'Assign the work, track who actually did it, and make it worth doing. 150 ready-made chores, XP, streaks and weekly crowns. For families, not roommates.',
+    'ChoreMaxx is the family chore app for iPhone and iPad. Assign chores, earn XP and streaks, win the weekly Crown, track allowance and share a grocery list. 7 days free.',
+  applicationName: 'ChoreMaxx',
+  keywords: KEYWORDS,
+  authors: [{ name: 'ChoreMaxx', url: SITE_URL }],
+  creator: 'ChoreMaxx',
+  publisher: 'ChoreMaxx',
+  category: 'lifestyle',
+  formatDetection: { telephone: false, email: false, address: false },
   metadataBase: new URL(SITE_URL),
-  alternates: {
-    canonical: SITE_URL,
+  appleWebApp: { title: 'ChoreMaxx', capable: true, statusBarStyle: 'default' },
+  other: {
+    'apple-itunes-app': 'app-id=6796850110',
+    'application-name': 'ChoreMaxx',
   },
   icons: {
     icon: [{ url: TAB_ICON_DAY, type: 'image/png' }],
     apple: '/apple-icon.png',
   },
   openGraph: {
-    title: 'ChoreMaxx — Everyone knows what\'s theirs to do',
-    description: 'Parents assign. Kids complete. XP, streaks, crowns and rewards keep it honest. Free for 7 days.',
-    url: SITE_URL,
+    title: 'ChoreMaxx: Family Chore App with Rewards & Groceries',
+    description: 'Parents assign. Kids tap Complete. XP, streaks, a weekly Crown and real rewards keep it honest. Free for 7 days on iPhone and iPad.',
+    siteName: 'ChoreMaxx',
+    locale: 'en_US',
     type: 'website',
-    images: [
-      {
-        url: `${SITE_URL}/og.png`,
-        width: 1200,
-        height: 630,
-        alt: 'ChoreMaxx',
-      },
-    ],
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'ChoreMaxx, the family chore app, shown on iPhone' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ChoreMaxx — Everyone knows what\'s theirs to do',
-    description: 'Parents assign. Kids complete. XP, streaks, crowns and rewards keep it honest. Free for 7 days.',
-    images: [`${SITE_URL}/og.png`],
+    title: 'ChoreMaxx: Family Chore App with Rewards & Groceries',
+    description: 'Parents assign. Kids tap Complete. XP, streaks, a weekly Crown and real rewards. Free for 7 days.',
+    images: ['/og.png'],
   },
   robots: {
     index: true,
@@ -201,7 +207,6 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="canonical" href={SITE_URL} />
         {/* Google Search Console ownership — rendered on every route (the manual
          * <head> is more reliable than metadata inheritance on the statically
          * prerendered homepage). Token comes from GOOGLE_SITE_VERIFICATION at
@@ -215,57 +220,7 @@ export default function RootLayout({
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOTSTRAP_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: PLATFORM_SCRIPT }} />
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: 'ChoreMaxx',
-            url: SITE_URL,
-            logo: `${SITE_URL}/brand/choremaxx-logo-mark.png`,
-            email: 'support@choremaxx.app',
-            description: 'The chore app for families with standards',
-          })}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'WebSite',
-            name: 'ChoreMaxx',
-            url: SITE_URL,
-            inLanguage: 'en',
-            publisher: { '@type': 'Organization', name: 'ChoreMaxx', url: SITE_URL },
-          })}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'MobileApplication',
-            name: 'ChoreMaxx',
-            operatingSystem: 'iOS',
-            applicationCategory: 'LifestyleApplication',
-            url: SITE_URL,
-            downloadUrl: APP_STORE_URL,
-            installUrl: APP_STORE_URL,
-            image: `${SITE_URL}/og.png`,
-            description:
-              'AI organizes chores, shopping, schedules and responsibilities so everyone in the family knows exactly what to do.',
-            publisher: { '@type': 'Organization', name: 'ChoreMaxx', url: SITE_URL },
-            offers: [
-              {
-                '@type': 'Offer',
-                price: '6.99',
-                priceCurrency: 'USD',
-                category: 'Monthly subscription',
-              },
-              {
-                '@type': 'Offer',
-                price: '49.99',
-                priceCurrency: 'USD',
-                category: 'Annual subscription',
-              },
-            ],
-          })}
-        </script>
+        <JsonLd data={siteGraph()} />
       </head>
       <body className="antialiased" style={{ background: 'var(--color-bg)', color: 'var(--color-text-primary)' }}>
         {/* PaletteProvider hydrates the session palette/appearance chosen by the
