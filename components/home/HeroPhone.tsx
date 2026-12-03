@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 
 const SCREENS = [
   { label: 'Home', src: '/screenshots/home.webp', fallback: '/screenshots/home.png', alt: 'ChoreMaxx Home — Today dashboard' },
-  { label: 'Plan', src: '/screenshots/plan.webp', fallback: '/screenshots/plan.png', alt: 'ChoreMaxx Plan — smart trip routing' },
+  { label: 'Plan', src: '/screenshots/plan.webp', fallback: '/screenshots/plan.png', alt: 'ChoreMaxx Plan — Smart Trips itineraries' },
   { label: 'Shopping', src: '/screenshots/shopping.webp', fallback: '/screenshots/shopping.png', alt: 'ChoreMaxx Shopping — aisle-sorted list' },
-  { label: 'Rewards', src: '/screenshots/rewards.webp', fallback: '/screenshots/rewards.png', alt: 'ChoreMaxx Rewards — privilege cards' },
-  { label: 'Poppins', src: '/screenshots/poppins-activity.webp', fallback: '/screenshots/poppins-activity.png', alt: 'ChoreMaxx Poppins Activity feed' },
+  { label: 'Rewards', src: '/screenshots/rewards.webp', fallback: '/screenshots/rewards.png', alt: 'ChoreMaxx Rewards Center' },
+  { label: 'Poppins', src: '/screenshots/poppins-activity.webp', fallback: '/screenshots/poppins-activity.png', alt: 'ChoreMaxx Poppins — talk or type to your household assistant' },
 ] as const;
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));

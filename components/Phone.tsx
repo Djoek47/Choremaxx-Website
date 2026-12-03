@@ -40,7 +40,7 @@ export function Phone({ children, width = 300, style, className = '' }: { childr
   );
 }
 
-/** Nova's orb: a ball with a sloshing water line, like Poppin in the app. */
+/** Poppins's orb: a ball with a sloshing water line, like Poppin in the app. */
 export function Orb({ size = 44 }: { size?: number }) {
   return (
     <span
@@ -89,7 +89,7 @@ export function AppHomeScreen() {
       <div className="rounded-[18px] p-3 flex items-center gap-2.5" style={{ background: '#2A1A12' }}>
         <Orb size={34} />
         <div className="flex-1 min-w-0">
-          <p style={{ fontSize: 10, color: '#FAC775', fontWeight: 700 }}>Nova</p>
+          <p style={{ fontSize: 10, color: '#FAC775', fontWeight: 700 }}>Poppins</p>
           <p style={{ fontSize: 11, color: '#FFF3E6', lineHeight: 1.3 }}>Laundry completed! Sarah earned +80 XP</p>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageShell from '@/components/PageShell';
+import StoreGallery from '@/components/site/StoreGallery';
 
 export const metadata: Metadata = {
   title: 'Download ChoreMaxx for iOS & Android',
@@ -77,6 +78,11 @@ export default function Download() {
           </div>
         </div>
       </div>
+
+      {/* The same screenshots as the App Store listing */}
+      <section className="mb-12">
+        <StoreGallery />
+      </section>
 
       {/* Included features */}
       <div className="glass-card p-8 mb-10">
