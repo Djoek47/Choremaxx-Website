@@ -92,8 +92,8 @@ export default function DeleteAccountPage() {
         <Rise className="max-w-3xl mx-auto text-center flex flex-col gap-3">
           <h2 style={{ fontSize: 'clamp(1.3rem, 2.4vw, 1.7rem)' }}>Just want some data gone?</h2>
           <p className="text-base font-semibold" style={{ color: 'var(--txm)' }}>
-            Parents and admins can remove a child’s profile, tasks and proof photos in the app. For anything else, email{' '}
-            <a href="mailto:privacy@choremaxx.app" style={{ color: 'var(--p)' }}>privacy@choremaxx.app</a>.
+            To have specific data removed without deleting your account, email{' '}
+            <a href="mailto:privacy@choremaxx.app" style={{ color: 'var(--p)' }}>privacy@choremaxx.app</a> and say what you want gone.
           </p>
           <p className="text-sm" style={{ color: 'var(--txm)' }}>ChoreMaxx is made by Mytikas 73 Inc.</p>
         </Rise>

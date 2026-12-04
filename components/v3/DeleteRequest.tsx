@@ -228,7 +228,7 @@ export default function DeleteRequest() {
               <div className="seg" style={{ gridTemplateColumns: 'repeat(3, 1fr)', width: '100%' }} role="radiogroup">
                 <span aria-hidden className="seg-thumb" style={{ width: 'calc(33.333% - 3.4px)', transform: `translateX(${platform === 'ios' ? 0 : platform === 'android' ? 100 : 200}%)` }} />
                 {([['ios', 'Apple'], ['android', 'Android'], ['unsure', 'Not sure']] as [Platform, string][]).map(([k, t]) => (
-                  <button key={k} type="button" role="radio" aria-checked={platform === k} aria-pressed={platform === k} onClick={() => setPlatform(k)} style={{ padding: '11px 8px' }}>{t}</button>
+                  <button key={k} type="button" role="radio" aria-checked={platform === k} onClick={() => setPlatform(k)} style={{ padding: '11px 8px' }}>{t}</button>
                 ))}
               </div>
               {sub && (
@@ -242,7 +242,7 @@ export default function DeleteRequest() {
               <legend className="text-sm font-extrabold mb-1" style={{ color: 'var(--tx)' }}>Why are you leaving? <span style={{ color: 'var(--txm)', fontWeight: 600 }}>(optional)</span></legend>
               <div className="flex flex-wrap gap-2" role="radiogroup">
                 {REASONS.map(([k, t]) => (
-                  <button key={k} type="button" role="radio" aria-checked={reason === k} onClick={() => setReason(reason === k ? '' : k)} className="tour-chip" aria-selected={reason === k} style={{ padding: '9px 15px' }}>{t}</button>
+                  <button key={k} type="button" role="radio" aria-checked={reason === k} onClick={() => setReason(reason === k ? '' : k)} className="tour-chip" style={{ padding: '9px 15px' }}>{t}</button>
                 ))}
               </div>
             </fieldset>
@@ -284,7 +284,7 @@ export default function DeleteRequest() {
           </>
         )}
 
-        <p role="alert" aria-live="polite" className="text-sm font-extrabold" style={{ color: '#C2372B', minHeight: err ? undefined : 0 }}>{err}</p>
+        {err && <p role="alert" className="text-sm font-extrabold" style={{ color: '#C2372B' }}>{err}</p>}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           {step > 0 ? <button type="button" className="btn-ghost" onClick={() => go(step - 1)}>Back</button> : <span />}

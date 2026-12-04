@@ -68,7 +68,8 @@ export async function POST(request: Request) {
   const resend = getResendClient();
   if (!resend) return NextResponse.json({ error: 'Email is not set up yet. Please email privacy@choremaxx.app.' }, { status: 503 });
 
-  const ref = `DEL-${Math.floor(1000 + Math.random() * 9000)}`;
+  // Time-based so two requests never share a reference (4 random digits collided within a few hundred).
+  const ref = `DEL-${Date.now().toString(36).slice(-5).toUpperCase()}${Math.floor(Math.random() * 36).toString(36).toUpperCase()}`;
   const scope = SCOPES[body.scope];
   const lines = [
     `Account deletion request from the ChoreMaxx website (${ref})`,
