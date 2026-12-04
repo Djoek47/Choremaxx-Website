@@ -94,7 +94,7 @@
 .tour-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
 .tour-strip::-webkit-scrollbar { display: none; }
 .tour-chip { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px 9px 9px; border-radius: 999px; font-weight: 800; font-size: 14px; white-space: nowrap; background: var(--bgs); border: 1px solid var(--bd); color: var(--tx); flex-shrink: 0; }
-.tour-chip[aria-selected='true'] { background: var(--p); color: #fff; border-color: var(--p); box-shadow: 0 3px 0 var(--p-d); }
+.tour-chip[aria-checked='true'], .tour-chip[aria-selected='true'] { background: var(--p); color: #fff; border-color: var(--p); box-shadow: 0 3px 0 var(--p-d); }
 
 /* Flip tiles (points) */
 .flip { perspective: 900px; height: 190px; cursor: pointer; }
@@ -111,7 +111,7 @@
 /* Price toggle */
 .seg { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 999px; background: var(--bgs); border: 1px solid var(--bd); box-shadow: 0 4px 0 var(--bd); }
 .seg button { position: relative; z-index: 1; padding: 11px 22px; border-radius: 999px; font-weight: 800; font-size: 15px; color: var(--txs); transition: color .3s; }
-.seg button[aria-pressed='true'] { color: #fff; }
+.seg button[aria-pressed='true'], .seg button[aria-checked='true'] { color: #fff; }
 .seg-thumb { position: absolute; top: 5px; bottom: 5px; width: calc(50% - 5px); border-radius: 999px; background: var(--p); box-shadow: 0 3px 0 var(--p-d); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
 .price-num { display: inline-block; animation: v3-num .45s cubic-bezier(.2,.8,.2,1); }
 @keyframes v3-num { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
