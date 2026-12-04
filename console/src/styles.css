@@ -479,3 +479,45 @@ body { margin: 0; }
 @media (max-width: 1100px) {
   body.show-account::before { content: ''; position: fixed; inset: 0; background: rgb(0 0 0 / .32); z-index: 29; }
 }
+
+/* ── Apple vs Android ─────────────────────────────────────────────────────────────────
+   Apple is a neutral dark, Android a green: distinct from the status pills (green = paid,
+   blue = trial), so a store badge and a status pill never read as the same thing. */
+:root { --ios: #1D1D1F; --ios-soft: #E8E8EA; --and: #2A8F5F; --and-soft: #DDF2E6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ios: #F2F2F4; --ios-soft: #2A2A2E; --and: #5FD39B; --and-soft: #163325; } }
+:root[data-theme="dark"] { --ios: #F2F2F4; --ios-soft: #2A2A2E; --and: #5FD39B; --and-soft: #163325; }
+.pill.plat::before { display: none; }
+.pill.plat svg { flex: none; }
+.p-ios { color: var(--ios); background: var(--ios-soft); }
+.p-android { color: var(--and); background: var(--and-soft); }
+.chip svg { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; }
+.chip[aria-pressed="true"] svg { color: inherit; }
+
+.store-split .split-bar { display: flex; gap: 4px; height: 12px; border-radius: 999px; overflow: hidden; margin: 4px 0 18px; background: var(--sunk); }
+.store-split .split-bar i { display: block; min-width: 0; border-radius: 999px; transition: flex .5s cubic-bezier(.2, .8, .2, 1); }
+.store-split .split-bar i.ios { background: var(--ios); }
+.store-split .split-bar i.android { background: var(--and); }
+.split-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.split-col { display: grid; gap: 6px; align-content: start; padding: 14px 16px; border-radius: 12px; background: var(--sunk); }
+.split-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.split-num { font-family: var(--display); font-size: 34px; font-weight: 800; line-height: 1; }
+.split-num span { font-family: var(--body); font-size: 14px; font-weight: 600; color: var(--muted); }
+.split-col .btn { justify-self: start; margin-top: 4px; }
+@media (max-width: 560px) { .split-cols { grid-template-columns: 1fr; } }
+
+.context .wide { grid-column: 1 / -1; padding: 10px 12px; border-radius: 10px; background: var(--sunk); }
+.context .v.small { font-size: 13.5px; font-weight: 500; line-height: 1.5; }
+.store-help { display: grid; gap: 4px; }
+.kv-line { display: grid; grid-template-columns: 96px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.kv-line:first-of-type { border-top: 0; }
+.kv-line .k { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+@media (max-width: 560px) { .kv-line { grid-template-columns: 1fr auto; } .kv-line .k { grid-column: 1 / -1; } }
+
+/* Ticket list: the pills wrap onto a second line instead of clipping, and the ref sits at the end. */
+.ticket .top:last-child { flex-wrap: wrap; row-gap: 5px; }
+.ticket .top:last-child .mono { margin-left: auto; font-size: 11.5px; }
+.row .meta .plat { margin-right: 4px; vertical-align: 1px; }
+.context .v .plat { margin-right: 6px; }
+.store-split .section-title { flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.store-split .section-title .hint { flex: 1 1 220px; min-width: 0; }
+@media (max-width: 560px) { .store-split .section-title h2 { white-space: nowrap; } .store-split .section-title .hint { text-align: left; } }

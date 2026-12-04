@@ -25,6 +25,8 @@ supabase db push                                   # or paste the files below in
 #   supabase/migrations/20261008150000_support_attachments.sql   (screenshots in the console)
 #   supabase/migrations/20261017120000_console_users_routing.sql (Users view + sends each message
 #                                                                 and error to the right section)
+#   supabase/migrations/20261018023000_console_staff_auth.sql   (staff sign-in)
+#   supabase/migrations/20261204120000_console_platform.sql     (Apple vs Android per household)
 
 supabase functions deploy support-inbound --no-verify-jwt
 supabase functions deploy support-reply
@@ -118,7 +120,7 @@ npm run build                # typecheck + production build into dist/
 
 | Screen | Source |
 |---|---|
-| Overview, Households | `rpc('console_households')` — status, plan, days left, members, actions |
+| Overview, Households | `rpc('console_households')` — status, plan, store (Apple / Android), days left, members, actions |
 | Support | `support_tickets`, `support_replies` (RLS: staff only), realtime on both |
 | Reply | edge function `support-reply` (Resend), logged in `console_audit` |
 | Credits & AI | `rpc('console_pack_sales')`, `rpc('console_ai_mix')` |
@@ -143,3 +145,29 @@ To move a ticket by hand, change its section from the dropdown next to its statu
 The app side (filing attached errors, app version on error reports) is in the app repo's
 `send-support-feedback` function; redeploy it with
 `supabase functions deploy send-support-feedback`.
+
+
+---
+
+## Apple and Android
+
+Each household shows the store it pays through. The app records Google Play purchases with an
+original transaction id of `play:…` / `play-token:…`, Apple ones with Apple's own id, and a trial
+started inside the app (before any store purchase) as `app-trial:…`; the
+`20261204120000_console_platform.sql` migration turns that into `platform` = `ios` | `android` | `app`.
+
+- **Overview** — an Apple vs Android card: paying and trial households, estimated monthly revenue and
+  open messages per store.
+- **Households, Users, Support** — a "Both stores / Apple / Android" filter and a store badge on every row.
+- **Support tickets** — the badge comes from the `platform` the app sends with each message; email
+  tickets fall back to the device text, then to the household's store. The ticket shows where that
+  customer cancels and finds receipts (App Store vs Google Play), in the same words the app uses.
+- **Household drawer** — the same cancel/receipt guidance with Copy buttons, so a reply is one paste.
+
+Run the migration before (or just after) deploying the console. Until it has run, the console works as
+before and simply hides the store UI. Revenue is an estimate at USD list price, before store fees.
+
+### Try it locally with sample data
+
+`npm run dev`, then open `/?demo` (add `&names` to show names). The sample data lives in
+`src/demo.ts` and is only imported in development; it is not part of the production build.

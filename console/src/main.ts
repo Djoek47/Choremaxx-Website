@@ -243,6 +243,8 @@ async function consoleAuth(body: Record<string, unknown>) {
 
 // ── Types (shapes returned by the console functions) ────────────────────────────────────
 type Status = 'paid' | 'trial' | 'cancel' | 'lapsed' | 'never';
+type Platform = 'ios' | 'android' | 'app';
+type Store = 'all' | 'ios' | 'android';
 type Household = {
   code: string;
   household_name: string;
@@ -252,6 +254,8 @@ type Household = {
   expires_at: string | null;
   will_renew: boolean | null;
   environment: string | null;
+  /** Which store the household pays through. Missing until the 20261204 migration has run. */
+  platform?: Platform | null;
   days_left: number | null;
   members: number;
   shared_devices: number;
@@ -279,7 +283,7 @@ type Ticket = {
   device: string | null;
   error_count: number;
   error_log: string | null;
-  meta: { attachmentPaths?: string[]; screenshotUrls?: string[] } | null;
+  meta: { attachmentPaths?: string[]; screenshotUrls?: string[]; platform?: string; platformVersion?: string; build?: string | number } | null;
   section?: Section | null;
 };
 type Section = 'support' | 'credits' | 'errors';
@@ -306,6 +310,8 @@ const S = {
   picked: false,
   q: '',
   filter: 'all' as 'all' | Status,
+  /** Apple / Android filter, shared by Households, Users and Support. */
+  store: 'all' as Store,
   selected: null as string | null,
   households: [] as Household[],
   tickets: [] as Ticket[],
@@ -345,6 +351,34 @@ const shown = (code: string | null | undefined) => Boolean(code) && (S.reveal ||
 const label = (h: Household) => (shown(h.code) ? h.household_name : h.code);
 const initials = (h: Household) => (shown(h.code) ? h.household_name.replace(/^The /i, '').slice(0, 2) : h.code.slice(3, 5));
 const plan = (h: Household) => (h.product_id?.includes('yearly') ? 'yearly' : h.product_id?.includes('monthly') ? 'monthly' : null);
+// ── Apple vs Android ────────────────────────────────────────────────────────────────────
+const APPLE_GLYPH = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>';
+const ANDROID_GLYPH = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24A11.46 11.46 0 0012 8.25c-1.53 0-2.98.3-4.29.84L5.83 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C3.97 11.05 2.25 13.87 2 17.25h20c-.25-3.38-1.97-6.2-4.4-7.77zM7.5 15a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm9 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>';
+const PLAT: Record<Platform, { name: string; cls: string; glyph: string }> = {
+  ios: { name: 'Apple', cls: 'p-ios', glyph: APPLE_GLYPH },
+  android: { name: 'Android', cls: 'p-android', glyph: ANDROID_GLYPH },
+  app: { name: 'App trial', cls: 'p-muted', glyph: '' },
+};
+const platBadge = (p: Platform | null | undefined) => (p && PLAT[p] ? `<span class="pill plat ${PLAT[p].cls}">${PLAT[p].glyph}${PLAT[p].name}</span>` : '');
+/** Where each store keeps subscriptions and receipts — the same words the app shows people. */
+const STORE_HELP: Record<'ios' | 'android', { store: string; account: string; manage: string; receipts: string }> = {
+  ios: { store: 'App Store', account: 'Apple ID', manage: 'Settings › Apple ID › Subscriptions', receipts: 'Settings › your name › Media & Purchases › Purchase History' },
+  android: { store: 'Google Play', account: 'Google account', manage: 'Google Play › Payments & subscriptions › Subscriptions', receipts: 'Google Play › Payments & subscriptions › Budget & history' },
+};
+/** A ticket's store: the app sends platform ('ios' | 'android'); email tickets fall back to the device text. */
+function ticketPlatform(t: Ticket): 'ios' | 'android' | null {
+  const p = t.meta?.platform?.toLowerCase();
+  if (p === 'ios' || p === 'android') return p;
+  const d = (t.device ?? '').toLowerCase();
+  if (/android|pixel|samsung|galaxy/.test(d)) return 'android';
+  if (/iphone|ipad|ios/.test(d)) return 'ios';
+  return hhByCode(t.household_code)?.platform === 'ios' || hhByCode(t.household_code)?.platform === 'android' ? (hhByCode(t.household_code)!.platform as 'ios' | 'android') : null;
+}
+const storeOk = (p: Platform | 'ios' | 'android' | null | undefined) => S.store === 'all' || p === S.store;
+function storeChips(counts: Record<'all' | 'ios' | 'android', number>) {
+  const chip = (k: Store, t: string, glyph = '') => `<button class="chip" type="button" data-store="${k}" aria-pressed="${S.store === k}">${glyph}${t} <span class="num">${counts[k]}</span></button>`;
+  return `<div class="filters" role="group" aria-label="Filter by store">${chip('all', 'Both stores')}${chip('ios', 'Apple', APPLE_GLYPH)}${chip('android', 'Android', ANDROID_GLYPH)}</div>`;
+}
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const maskEmail = (e: string | null) => (e ? e.replace(/^(.)[^@]*/, '$1•••') : '—');
 const STATUS: Record<Status, [string, string]> = {
@@ -495,7 +529,7 @@ const avatar = (h: Household, size = 30) =>
   `<div class="avatar" style="background:${hueFor(h.code)};width:${size}px;height:${size}px">${esc(initials(h))}</div>`;
 const hhByCode = (code: string | null) => S.households.find((h) => h.code === code);
 function ticketRow(t: Ticket) {
-  return `<div class="row" data-ticket-go="${esc(t.id)}" role="button" tabindex="0"><div class="grow"><div class="title">${esc(t.subject || '(no subject)')}</div><div class="meta">${esc(t.ref)} · ${esc(SECTION_NAME[sectionOf(t)])}${t.category ? ` · ${esc(t.category)}` : ''} · ${t.via === 'email' ? 'Email' : 'App'} · ${ago(t.received_at)}</div></div>${ticketPill(t.status)}</div>`;
+  return `<div class="row" data-ticket-go="${esc(t.id)}" role="button" tabindex="0"><div class="grow"><div class="title">${esc(t.subject || '(no subject)')}</div><div class="meta">${platBadge(ticketPlatform(t))} ${esc(t.ref)} · ${esc(SECTION_NAME[sectionOf(t)])}${t.category ? ` · ${esc(t.category)}` : ''} · ${t.via === 'email' ? 'Email' : 'App'} · ${ago(t.received_at)}</div></div>${ticketPill(t.status)}</div>`;
 }
 
 function ticketLinks(e: ErrorGroup) {
@@ -529,15 +563,42 @@ const V = {
     for (let i = 11; i >= 0; i--) months.push(new Date(now.getFullYear(), now.getMonth() - i, 1).toISOString().slice(0, 7));
     const signups = months.map((m) => H.filter((h) => h.created_at?.slice(0, 7) === m).length);
     const letters = months.map((m) => new Date(m + '-15').toLocaleDateString('en-CA', { month: 'narrow' }));
+    const hasPlatform = H.some((h) => h.platform !== undefined);
+    const split = (['ios', 'android'] as const).map((k) => {
+      const mine = H.filter((h) => h.platform === k);
+      const pays = mine.filter((h) => h.status === 'paid' || h.status === 'cancel').length;
+      const trials = mine.filter((h) => h.status === 'trial').length;
+      const revenue = mine.reduce((sum, h) => sum + monthlyRevenue(h), 0);
+      const openTickets = S.tickets.filter((t) => t.status !== 'closed' && ticketPlatform(t) === k).length;
+      return { k, pays, trials, revenue, openTickets, all: pays + trials };
+    });
+    const appTrials = H.filter((h) => h.platform === 'app' && h.status === 'trial').length;
+    const splitTotal = split.reduce((sum, x) => sum + x.all, 0);
+    const storeCard = hasPlatform ? `
+    <div class="card store-split" style="margin-top:14px">
+      <div class="section-title" style="margin-top:0"><h2>Apple vs Android</h2><p class="hint">paying and trial households, by the store they pay through${appTrials ? ` · ${appTrials} in an app trial, no store yet` : ''}</p></div>
+      <div class="split-bar" role="img" aria-label="Share of households: Apple ${split[0].all}, Android ${split[1].all}">
+        <i class="ios" style="flex:${splitTotal ? split[0].all : 1}"></i><i class="android" style="flex:${splitTotal ? split[1].all : 0}"></i>
+      </div>
+      <div class="split-cols">${split.map((x) => `
+        <div class="split-col">
+          <div class="split-head">${platBadge(x.k)}<span class="hint">${splitTotal ? Math.round((x.all / splitTotal) * 100) : 0}% of households</span></div>
+          <div class="split-num num">${x.pays}<span> paying</span></div>
+          <div class="hint">${x.trials} on trial · $${x.revenue.toFixed(0)}/mo est. · ${plural(x.openTickets, 'open message')}</div>
+          <button class="btn ghost small" type="button" data-store-go="${x.k}">See ${PLAT[x.k].name} households</button>
+        </div>`).join('')}
+      </div>
+    </div>` : '';
     return `
     <div class="grid kpis">
       <div class="card kpi"><div class="label">Paying households</div><div class="value num">${paid.length}</div><div class="delta">${paid.filter((h) => h.status === 'cancel').length} set to end</div></div>
       <div class="card kpi"><div class="label">On free trial</div><div class="value num">${trial.length}</div><div class="delta">${trial.filter((h) => h.will_renew !== false).length} set to convert</div></div>
-      <div class="card kpi"><div class="label">Monthly revenue (est.)</div><div class="value num">$${mrr.toFixed(0)}</div><div class="delta">USD list price, before Apple’s cut</div></div>
+      <div class="card kpi"><div class="label">Monthly revenue (est.)</div><div class="value num">$${mrr.toFixed(0)}</div><div class="delta">USD list price, before store fees</div></div>
       <div class="card kpi"><div class="label">Credit packs this month</div><div class="value num">$${packRevenue.toFixed(0)}</div><div class="delta">${packsMonth.reduce((s, p) => s + p.packs, 0)} packs sold</div></div>
       <div class="card kpi"><div class="label">People</div><div class="value num">${S.users.filter((u) => u.role !== 'shared-device').length}</div><div class="delta">${S.users.filter((u) => u.last_seen_at && Date.now() - new Date(u.last_seen_at).getTime() < 7 * DAY).length} active this week</div></div>
       <div class="card kpi"><div class="label">Open support</div><div class="value num">${open}</div><div class="delta ${unanswered ? 'down' : ''}">${unanswered} unanswered</div></div>
     </div>
+    ${storeCard}
     <div class="grid two" style="margin-top:14px">
       <div class="card chart">
         <div class="section-title" style="margin-top:0"><h2>New households</h2><p class="hint">per month, last 12 months</p></div>
@@ -602,6 +663,7 @@ const V = {
     const q = S.q;
     const rows = S.households
       .filter((h) => S.filter === 'all' || h.status === S.filter)
+      .filter((h) => storeOk(h.platform))
       .filter((h) => !q || `${h.code} ${shown(h.code) ? h.household_name : ''}`.toLowerCase().includes(q))
       .sort((a, b) => (b.last_active ?? '').localeCompare(a.last_active ?? ''));
     const n = (s: Status) => S.households.filter((h) => h.status === s).length;
@@ -609,23 +671,26 @@ const V = {
       ['all', 'All', S.households.length], ['paid', 'Paid', n('paid')], ['trial', 'Trial', n('trial')],
       ['cancel', 'Cancelled', n('cancel')], ['lapsed', 'Lapsed', n('lapsed')], ['never', 'No plan', n('never')],
     ];
+    const storeCounts = { all: S.households.length, ios: S.households.filter((h) => h.platform === 'ios').length, android: S.households.filter((h) => h.platform === 'android').length };
     return `
+    ${S.households.some((h) => h.platform !== undefined) ? storeChips(storeCounts) : ''}
     <div class="filters" role="group" aria-label="Filter by status">
       ${chips.map(([k, t, c]) => `<button class="chip" type="button" data-filter="${k}" aria-pressed="${S.filter === k}">${t} <span class="num">${c}</span></button>`).join('')}
     </div>
     <div class="tablewrap"><table>
-      <thead><tr><th>Household</th><th>Status</th><th>Plan</th><th>Time left</th><th>AI tokens</th><th>People</th><th>Last active</th></tr></thead>
+      <thead><tr><th>Household</th><th>Store</th><th>Status</th><th>Plan</th><th>Time left</th><th>AI tokens</th><th>People</th><th>Last active</th></tr></thead>
       <tbody>${
         rows.map((h) => `
         <tr data-open="${esc(h.code)}" tabindex="0">
           <td class="cell-main"><div class="hh">${avatar(h)}<div><div style="font-weight:600">${esc(label(h))}</div><div class="mono" style="color:var(--subtle)">${shown(h.code) ? esc(h.code) + ' · ' : ''}${esc(h.environment ?? '')}</div></div></div></td>
+          <td data-label="Store">${platBadge(h.platform) || '<span class="hint">—</span>'}</td>
           <td data-label="Status">${pill(h.status)}</td>
           <td data-label="Plan">${plan(h) === 'yearly' ? 'Yearly' : plan(h) === 'monthly' ? 'Monthly' : '—'}</td>
           <td data-label="Time left">${daysCell(h)}</td>
           <td data-label="AI tokens">${creditsCell(h)}</td>
           <td class="num" data-label="People">${h.members}${h.shared_devices ? ` <span class="hint">+${h.shared_devices} tablet</span>` : ''}</td>
           <td class="num" data-label="Last active">${ago(h.last_active)}</td>
-        </tr>`).join('') || '<tr><td colspan="7" class="empty">No households match.</td></tr>'
+        </tr>`).join('') || '<tr><td colspan="8" class="empty">No households match.</td></tr>'
       }</tbody></table></div>
     <p class="hint" style="margin-top:10px">Plans, dates and counts only. Tasks, messages, photos and children’s names are never read.</p>`;
   },
@@ -634,11 +699,15 @@ const V = {
     const q = S.q;
     const show = (u: User) => (shown(u.household_code) ? u.display_name || '—' : u.user_code);
     const rows = S.users
+      .filter((u) => storeOk(hhByCode(u.household_code)?.platform))
       .filter((u) => !q || `${u.user_code} ${u.household_code} ${u.role} ${S.reveal ? `${u.display_name ?? ''} ${u.email ?? ''}` : ''}`.toLowerCase().includes(q))
       .sort((a, b) => (b.last_seen_at ?? '').localeCompare(a.last_seen_at ?? ''));
     const ROLE: Record<string, string> = { owner: 'Owner', admin: 'Admin', adult: 'Adult', child: 'Child', guest: 'Guest', 'shared-device': 'Shared tablet' };
     const people = S.users.filter((u) => u.role !== 'shared-device');
+    const withStores = S.households.some((h) => h.platform !== undefined);
+    const userStores = { all: S.users.length, ios: S.users.filter((u) => hhByCode(u.household_code)?.platform === 'ios').length, android: S.users.filter((u) => hhByCode(u.household_code)?.platform === 'android').length };
     return `
+    ${withStores ? storeChips(userStores) : ''}
     <div class="grid kpis">
       <div class="card kpi"><div class="label">People</div><div class="value num">${people.length}</div><div class="delta">${S.users.length - people.length} shared tablets</div></div>
       <div class="card kpi"><div class="label">Active this week</div><div class="value num">${people.filter((u) => u.last_seen_at && Date.now() - new Date(u.last_seen_at).getTime() < 7 * DAY).length}</div><div class="delta">opened the app in the last 7 days</div></div>
@@ -646,19 +715,20 @@ const V = {
       <div class="card kpi"><div class="label">Hit an error</div><div class="value num">${people.filter((u) => u.errors_30d).length}</div><div class="delta">in the last 30 days</div></div>
     </div>
     <div class="tablewrap" style="margin-top:14px"><table>
-      <thead><tr><th>Person</th><th>Role</th><th>Household</th><th>Plan</th><th>Last active</th><th>Joined</th><th>Support</th><th>Errors (30d)</th></tr></thead>
+      <thead><tr><th>Person</th><th>Role</th><th>Household</th><th>Store</th><th>Plan</th><th>Last active</th><th>Joined</th><th>Support</th><th>Errors (30d)</th></tr></thead>
       <tbody>${
         rows.map((u) => `
         <tr data-open="${esc(u.household_code)}" tabindex="0">
           <td class="cell-main"><div style="font-weight:600">${esc(show(u))}</div><div class="mono" style="color:var(--subtle)">${shown(u.household_code) ? esc(u.email ?? 'no email') : esc(maskEmail(u.email))}</div></td>
           <td data-label="Role">${esc(ROLE[u.role] ?? u.role)}${u.member_status !== 'active' ? ` <span class="hint">${esc(u.member_status)}</span>` : ''}</td>
           <td class="mono" data-label="Household">${esc(shown(u.household_code) ? (hhByCode(u.household_code)?.household_name ?? u.household_code) : u.household_code)}</td>
+          <td data-label="Store">${platBadge(hhByCode(u.household_code)?.platform) || '<span class="hint">—</span>'}</td>
           <td data-label="Plan">${pill(u.household_status)}</td>
           <td class="num" data-label="Last active">${ago(u.last_seen_at ?? u.last_sign_in_at)}</td>
           <td class="num" data-label="Joined">${fmt(u.joined_at, { month: 'short', day: 'numeric', year: 'numeric' })}</td>
           <td class="num" data-label="Support">${u.tickets || '—'}</td>
           <td class="num" data-label="Errors (30d)">${u.errors_30d ? `<span style="color:var(--bad);font-weight:700">${u.errors_30d}</span>` : '—'}</td>
-        </tr>`).join('') || `<tr><td colspan="8" class="empty">${S.loaded.users && !S.users.length ? 'No people yet.' : 'No people match.'}</td></tr>`
+        </tr>`).join('') || `<tr><td colspan="9" class="empty">${S.loaded.users && !S.users.length ? 'No people yet.' : 'No people match.'}</td></tr>`
       }</tbody></table></div>
     <p class="hint" style="margin-top:10px">Names and emails stay hidden. Search finds people by name or email anyway; open a household to show its details (logged).</p>`;
   },
@@ -667,21 +737,25 @@ const V = {
     const q = S.q;
     const list = S.tickets
       .filter((t) => S.section === 'all' || sectionOf(t) === S.section)
+      .filter((t) => S.store === 'all' || ticketPlatform(t) === S.store)
       .filter((t) => !q || `${t.ref} ${t.subject} ${t.body} ${t.household_code ?? ''}`.toLowerCase().includes(q));
     const n = (k: Section) => S.tickets.filter((t) => sectionOf(t) === k && t.status !== 'closed').length;
     const chips = `<div class="filters" role="group" aria-label="Show" style="margin-bottom:14px">${([['all', 'All', S.tickets.filter((t) => t.status !== 'closed').length], ['support', SECTION_NAME.support, n('support')], ['credits', SECTION_NAME.credits, n('credits')], ['errors', SECTION_NAME.errors, n('errors')]] as [string, string, number][]).map(([k, t, c]) => `<button class="chip" type="button" data-section="${k}" aria-pressed="${S.section === k}">${t} <span class="num">${c}</span></button>`).join('')}</div>`;
+    const withStores = S.households.some((h) => h.platform !== undefined);
+    const live = S.tickets.filter((x) => x.status !== 'closed');
+    const storeRow = withStores ? storeChips({ all: live.length, ios: live.filter((x) => ticketPlatform(x) === 'ios').length, android: live.filter((x) => ticketPlatform(x) === 'android').length }) : '';
     const t = list.find((x) => x.id === S.selected) ?? list[0];
-    if (!t) return chips + (S.tickets.length ? '<p class="empty">Nothing open here.</p>' : '<p class="empty">No support messages yet. Messages from the app and emails to support@choremaxx.app land here.</p>');
+    if (!t) return storeRow + chips + (S.tickets.length ? '<p class="empty">Nothing open here.</p>' : '<p class="empty">No support messages yet. Messages from the app and emails to support@choremaxx.app land here.</p>');
     S.selected = t.id;
     const h = hhByCode(t.household_code);
     const replies = S.replies.filter((r) => r.ticket_id === t.id);
-    return `${chips}
+    return `${storeRow}${chips}
     <div class="inbox ${S.picked ? 'picked' : ''}">
       <div class="tickets" role="listbox" aria-label="Tickets">${list.map((x) => `
         <button class="ticket ${x.status === 'new' ? 'unread' : ''}" role="option" aria-selected="${x.id === t.id}" data-ticket="${esc(x.id)}" type="button">
           <div class="top"><span class="subj">${esc(x.subject || '(no subject)')}</span><span class="when">${ago(x.received_at)}</span></div>
           <div class="preview">${esc(x.body)}</div>
-          <div class="top" style="gap:6px">${ticketPill(x.status)}<span class="pill p-muted">${x.via === 'email' ? 'Email' : 'In app'}</span><span class="pill sec-${sectionOf(x)}">${SECTION_NAME[sectionOf(x)]}</span><span class="mono" style="color:var(--subtle)">${esc(x.ref)}</span></div>
+          <div class="top" style="gap:6px">${ticketPill(x.status)}<span class="pill p-muted">${x.via === 'email' ? 'Email' : 'In app'}</span>${platBadge(ticketPlatform(x))}<span class="pill sec-${sectionOf(x)}">${SECTION_NAME[sectionOf(x)]}</span><span class="mono" style="color:var(--subtle)">${esc(x.ref)}</span></div>
         </button>`).join('')}
       </div>
       <div class="thread">
@@ -703,8 +777,9 @@ const V = {
             <div><div class="k">Plan</div><div class="v">${h ? pill(h.status) : '—'}</div></div>
             <div><div class="k">From</div><div class="v">${esc(t.from_name ?? '—')}${t.member_role ? ` · ${esc(t.member_role)}` : ''}</div></div>
             <div><div class="k">Reply to</div><div class="v mono">${esc(t.from_email ?? '—')}</div></div>
-            <div><div class="k">App</div><div class="v">${esc(t.app_version ?? '—')}</div></div>
-            <div><div class="k">Device</div><div class="v">${esc(t.device ?? '—')}</div></div>
+            <div><div class="k">App</div><div class="v">${esc(t.app_version ?? '—')}${t.meta?.build ? ` <span class="hint">(${esc(t.meta.build)})</span>` : ''}</div></div>
+            <div><div class="k">Device</div><div class="v">${platBadge(ticketPlatform(t))} ${esc(t.device ?? (t.meta?.platformVersion ? `${ticketPlatform(t) === 'android' ? 'Android' : 'iOS'} ${t.meta.platformVersion}` : ticketPlatform(t) ? '' : '—'))}</div></div>
+            ${ticketPlatform(t) ? `<div class="wide"><div class="k">Cancel or find receipts (${STORE_HELP[ticketPlatform(t)!].store})</div><div class="v small">${esc(STORE_HELP[ticketPlatform(t)!].manage)}<br><span class="hint">Receipts: ${esc(STORE_HELP[ticketPlatform(t)!].receipts)}</span></div></div>` : ''}
           </div>
         </div>
         <article class="msg"><header>${ticketPill(t.status)}<strong>${esc(t.from_name ?? maskEmail(t.from_email))}</strong><span class="hint">${fmtTime(t.received_at)} · ${t.via === 'email' ? 'by email' : 'from the app'}</span>${t.error_count ? `<span class="pill p-lapsed">${plural(t.error_count, 'error')} attached</span>` : ''}</header><div class="body">${esc(t.body)}</div>
@@ -807,7 +882,7 @@ function drawer(code: string) {
       ? `<div class="reveal-note">Names and emails are showing for this household${S.reveal ? ' (Show names is on)' : ''}.${!S.reveal ? ' <button class="linkish" type="button" data-hide="' + esc(code) + '">Hide again</button>' : ''}</div>`
       : `<button class="btn reveal-btn" type="button" data-reveal="${esc(code)}">Show name &amp; emails</button><p class="hint" style="margin-top:-6px">Only for helping this customer. It’s recorded in the audit log.</p>`}
     <div class="kv-grid">
-      <div class="card kv"><div class="k">Plan</div><div class="v">${pill(h.status)} <span class="hint">${plan(h) === 'yearly' ? 'Yearly · $49.99' : plan(h) === 'monthly' ? 'Monthly · $6.99' : 'No plan'}</span></div>${daysCell(h)}<div class="hint">Renewal ${h.will_renew === null ? 'unknown' : h.will_renew ? 'on' : 'off'}</div></div>
+      <div class="card kv"><div class="k">Plan</div><div class="v">${pill(h.status)} ${platBadge(h.platform)} <span class="hint">${plan(h) === 'yearly' ? 'Yearly · $49.99' : plan(h) === 'monthly' ? 'Monthly · $6.99' : 'No plan'}</span></div>${daysCell(h)}<div class="hint">Renewal ${h.will_renew === null ? 'unknown' : h.will_renew ? 'on' : 'off'}</div></div>
       <div class="card kv"><div class="k">AI tokens</div>${creditsCell(h)}<div class="hint">Bought ${h.bought_actions.toLocaleString()} · spent ${h.spent_bought_actions.toLocaleString()} · ${h.actions_this_month} this month</div></div>
       <div class="card kv"><div class="k">Activity</div><div class="v">${ago(h.last_active)}</div><div class="hint">${h.members} people${h.shared_devices ? ` · ${h.shared_devices} shared tablet` : ''} · ${plural(errors, 'error')} in 30 days</div></div>
       <div class="card kv"><div class="k">Owner</div><div class="v">${owner ? esc(open ? owner.display_name || '—' : owner.user_code) : '—'}</div><div class="hint mono">${owner ? esc(open ? owner.email ?? 'no email' : maskEmail(owner.email)) : ''}</div></div>
@@ -816,7 +891,11 @@ function drawer(code: string) {
       people.map((u) => `<div class="row person"><div class="grow"><div class="title">${esc(open ? u.display_name || '—' : u.user_code)} <span class="hint">· ${esc(ROLE[u.role] ?? u.role)}</span></div><div class="meta mono">${esc(open ? u.email ?? 'no email' : maskEmail(u.email))}</div><div class="meta">last active ${ago(u.last_seen_at ?? u.last_sign_in_at)} · joined ${fmt(u.joined_at, { month: 'short', year: 'numeric' })}${u.tickets ? ` · ${plural(u.tickets, 'message')}` : ''}</div></div>${u.errors_30d ? `<span class="pill p-lapsed">${plural(u.errors_30d, 'error')}</span>` : ''}${open && u.email ? `<button class="btn ghost small" type="button" data-copy="${esc(u.email)}" aria-label="Copy email">Copy</button>` : ''}</div>`).join('') || '<p class="hint">No one listed.</p>'
     }</div></div>
     <div class="card"><div class="section-title" style="margin:0 0 6px"><h2 style="font-size:16px">Support</h2><span class="hint">${tickets.length}</span></div><div class="list">${tickets.map(ticketRow).join('') || '<p class="empty">No messages from this household.</p>'}</div></div>
-    <p class="note">Read-only for billing. Plans change through Apple; this console can’t charge, refund or change a plan.</p>
+    ${h.platform === 'ios' || h.platform === 'android' ? `<div class="card store-help"><div class="section-title" style="margin:0 0 8px"><h2 style="font-size:16px">${STORE_HELP[h.platform].store}</h2>${platBadge(h.platform)}</div>
+      <div class="kv-line"><span class="k">Cancel a plan</span><span>${esc(STORE_HELP[h.platform].manage)}</span><button class="btn ghost small" type="button" data-copy="${esc(STORE_HELP[h.platform].manage)}" data-copied="Copied">Copy</button></div>
+      <div class="kv-line"><span class="k">Receipts</span><span>${esc(STORE_HELP[h.platform].receipts)}</span><button class="btn ghost small" type="button" data-copy="${esc(STORE_HELP[h.platform].receipts)}" data-copied="Copied">Copy</button></div>
+      <p class="hint" style="margin:8px 0 0">Billed to their ${STORE_HELP[h.platform].account}. Only they can cancel or refund it.</p></div>` : h.platform === 'app' ? '<div class="card store-help"><p class="hint" style="margin:0">Free trial started inside the app. No store purchase yet, so there is nothing to cancel.</p></div>' : ''}
+    <p class="note">Read-only for billing. Plans change in the App Store or Google Play; this console can’t charge, refund or change a plan.</p>
   </aside>`;
   ($('#layer .drawer .close') as HTMLButtonElement).focus();
 }
@@ -976,7 +1055,7 @@ function subscribeLive() {
 
 // ── Events ──────────────────────────────────────────────────────────────────────────────
 document.addEventListener('click', (e) => {
-  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-go],[data-open],[data-ticket],[data-ticket-go],[data-filter],[data-section],[data-close],[data-reveal],[data-hide],[data-copy],[data-back],#retry,#close-ticket,#clear-search,#account-btn');
+  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-go],[data-open],[data-ticket],[data-ticket-go],[data-filter],[data-store],[data-store-go],[data-section],[data-close],[data-reveal],[data-hide],[data-copy],[data-back],#retry,#close-ticket,#clear-search,#account-btn');
   const body = document.body;
   if (body.classList.contains('show-account') && t?.id !== 'account-btn' && !(e.target as HTMLElement).closest('.rail-foot')) {
     body.classList.remove('show-account');
@@ -995,7 +1074,7 @@ document.addEventListener('click', (e) => {
   }
   if (t.dataset.hide) { S.revealed.delete(t.dataset.hide); drawer(t.dataset.hide); render(); return; }
   if (t.dataset.copy) {
-    void navigator.clipboard?.writeText(t.dataset.copy).then(() => toast('Email copied'), () => toast('Couldn’t copy'));
+    void navigator.clipboard?.writeText(t.dataset.copy).then(() => toast(t.dataset.copied ?? 'Email copied'), () => toast('Couldn’t copy'));
     return;
   }
   if ('back' in t.dataset) { S.picked = false; render(); return; }
@@ -1008,6 +1087,8 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.ticket) { S.picked = true; S.selected = t.dataset.ticket; const x = S.tickets.find((k) => k.id === S.selected); if (x?.status === 'new') void setStatus('open', true); render(); }
   else if (t.dataset.ticketGo) { S.picked = true; S.q = ''; ($('#search') as HTMLInputElement).value = ''; S.selected = t.dataset.ticketGo; S.view = 'support'; $('#layer').innerHTML = ''; render(); }
   else if (t.dataset.filter) { S.filter = t.dataset.filter as typeof S.filter; render(); }
+  else if (t.dataset.store) { S.store = t.dataset.store as Store; S.selected = null; render(); }
+  else if (t.dataset.storeGo) { S.store = t.dataset.storeGo as Store; S.filter = 'all'; S.view = 'households'; render(); }
   else if ('close' in t.dataset && !t.matches('button[type="submit"]')) $('#layer').innerHTML = '';
 });
 document.addEventListener('keydown', (e) => {
@@ -1220,6 +1301,16 @@ document.getElementById('keep-signed-in')?.addEventListener('change', (e) => {
 
 // ── Boot ────────────────────────────────────────────────────────────────────────────────
 (async () => {
+  if (import.meta.env.DEV && location.search.includes('demo')) {
+    const { demoData } = await import('./demo');
+    Object.assign(S, demoData(), { loaded: { households: true, tickets: true, extras: true, users: true }, updatedAt: new Date() });
+    S.reveal = location.search.includes('names');
+    $('#who').textContent = 'demo@choremaxx.app';
+    $('#signin').hidden = true;
+    $('#app').hidden = false;
+    render();
+    return;
+  }
   if (!sb) { console.error('ChoreMaxx Console: Supabase URL / anon key not set for this deployment.'); showSignin(); return; }
   showSignin();
   syncKeepCheckbox();
