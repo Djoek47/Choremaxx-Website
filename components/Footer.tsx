@@ -40,6 +40,7 @@ const columns = [
       { label: 'Privacy',     href: '/privacy' },
       { label: 'Terms',       href: '/terms'   },
       { label: 'Cookies',     href: '/cookies' },
+      { label: 'Delete account', href: '/delete-account' },
     ],
   },
 ];

@@ -26,6 +26,7 @@ const ENTRIES: Entry[] = [
   { path: '/suggest', priority: 0.3, freq: 'yearly' },
   { path: '/privacy', priority: 0.3, freq: 'yearly', at: LEGAL },
   { path: '/terms', priority: 0.3, freq: 'yearly', at: LEGAL },
+  { path: '/delete-account', priority: 0.3, freq: 'yearly', at: new Date('2026-12-04') },
   { path: '/cookies', priority: 0.2, freq: 'yearly', at: LEGAL },
   { path: '/copyright', priority: 0.2, freq: 'yearly', at: LEGAL },
 ];
