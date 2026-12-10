@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.choremaxx.household",
+      "sha256_cert_fingerprints": [
+        "5A:D6:68:72:2D:7A:01:88:BC:F6:31:97:3D:D5:8D:CF:86:BF:82:65:ED:07:69:37:5F:F1:F1:09:D2:BE:0D:49",
+        "37:75:E1:AF:D2:BD:35:1E:79:A6:0B:16:7E:E5:3F:43:F7:31:27:A5:89:67:C6:9D:6A:E8:61:1D:9E:86:32:5C",
+        "36:B1:1E:CC:DD:C5:E8:F3:6F:EE:88:46:3E:15:B6:7C:01:35:FF:CA:FF:A5:C6:E3:B5:62:D2:50:32:F7:06:84"
+      ]
+    }
+  }
+]
