@@ -18,12 +18,13 @@ type Click = { name: string | null; click: string | null; offerCode: string | nu
 /**
  * choremaxx.app/r/<code>[?c=<tag>] — a promoter's link.
  *
- * Nobody types anything:
- *  - With the promoter's Apple offer code set, the button opens Apple's redeem page: the offer is
- *    filled in and Apple tags the subscription, so it's credited automatically.
- *  - The button also copies this exact link (with its click key). The app offers a one-tap
- *    "Paste" on first launch, which links the household to this click and its tag.
- *  - With the app already installed, the link opens it directly and is credited the same way.
+ * The visitor never types or pastes anything. Credit is automatic:
+ *  - the visit is counted here (per promoter and per ?c= tag);
+ *  - the App Store link carries the promoter as Apple campaign (ct), so App Store Connect counts
+ *    downloads, sales and proceeds per promoter;
+ *  - with the promoter's Apple offer code set, the button opens Apple's redeem page with the
+ *    offer filled in, like a creator code already in the cart, and Apple tags every subscription;
+ *  - with the app already installed, the link opens it and the household is credited.
  */
 export default function PromoClient({ code, tag }: { code: string; tag: string }) {
   const normalized = useMemo(() => normalizePromoCode(code), [code]);
@@ -35,6 +36,16 @@ export default function PromoClient({ code, tag }: { code: string; tag: string }
     try {
       localStorage.setItem('cmx-promo-code', normalized);
     } catch {}
+    const ios = platformOf(navigator.userAgent) === 'ios';
+    let sent = false;
+    // On iPhone the link goes straight on to the App Store, the way creator links usually do:
+    // as soon as the visit is counted, or after a short wait if the network is slow.
+    const goOn = (offerCode: string | null) => {
+      if (!ios || sent) return;
+      sent = true;
+      window.location.replace(offerCode ? promoRedeemUrl(offerCode) : promoAppStoreUrl(normalized, linkTag));
+    };
+    const fallback = window.setTimeout(() => goOn(null), 1800);
     fetch('/api/promo-click', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -49,31 +60,17 @@ export default function PromoClient({ code, tag }: { code: string; tag: string }
       .then((r) => r.json())
       .then((d: { ok?: boolean; name?: string; click?: string; offerCode?: string | null }) => {
         if (d?.ok) setInfo({ name: d.name ?? null, click: d.click ?? null, offerCode: d.offerCode ?? null });
+        window.clearTimeout(fallback);
+        goOn(d?.ok ? d.offerCode ?? null : null);
       })
-      .catch(() => {});
+      .catch(() => {
+        window.clearTimeout(fallback);
+        goOn(null);
+      });
+    return () => window.clearTimeout(fallback);
   }, [normalized, linkTag]);
 
   const storeUrl = info.offerCode ? promoRedeemUrl(info.offerCode) : promoAppStoreUrl(normalized, linkTag);
-
-  /** The link the app recognises when pasted: who, which tag, which click. */
-  const pasteLink = useMemo(() => {
-    if (!normalized) return '';
-    const q = new URLSearchParams();
-    if (linkTag) q.set('c', linkTag);
-    if (info.click) q.set('k', info.click);
-    const qs = q.toString();
-    return `https://www.choremaxx.app/r/${normalized}${qs ? `?${qs}` : ''}`;
-  }, [normalized, linkTag, info.click]);
-
-  async function goToStore(e: React.MouseEvent<HTMLAnchorElement>) {
-    if (!pasteLink) return;
-    e.preventDefault();
-    try {
-      // Inside the tap, so Safari allows it. Lets the app link this install with one tap later.
-      await navigator.clipboard.writeText(pasteLink);
-    } catch {}
-    window.location.href = storeUrl;
-  }
 
   return (
     <div className={styles.bridge}>
@@ -94,16 +91,11 @@ export default function PromoClient({ code, tag }: { code: string; tag: string }
         <p className={styles.sub}>{info.name ? `Invited by ${info.name}` : 'Chores, rewards and streaks for the whole family.'}</p>
 
         <div className={styles.actions}>
-          <a className={styles.primary} href={storeUrl} onClick={goToStore}>
+          <a className={styles.primary} href={storeUrl}>
             {info.offerCode ? 'Get the offer on the App Store' : 'Get it on the App Store'}
           </a>
         </div>
 
-        {normalized ? (
-          <p className={styles.help}>
-            When you open Choremaxx, tap <strong>Paste</strong> when it asks who sent you, so {info.name ?? 'they'} get credit.
-          </p>
-        ) : null}
       </main>
     </div>
   );
