@@ -68,48 +68,68 @@ export default function PromoClient({ code }: { code: string }) {
   return (
     <div className={styles.page}>
       <div className={styles.glow} aria-hidden />
+      <div className={styles.caustic} aria-hidden />
       <div className={styles.vignette} aria-hidden />
+      <div className={styles.grain} aria-hidden />
 
       <main className={styles.stage}>
         <h1 className={`${styles.title} ${styles.t1}`}>Now Available</h1>
         <p className={`${styles.sub} ${styles.t2}`}>Choremaxx</p>
 
         <div className={styles.iconWrap}>
-          <div className={styles.base} aria-hidden />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.icon} src="/brand/icons/icon-coral.png" alt="ChoreMaxx app icon" width={250} height={250} />
-          <div className={styles.sheen} aria-hidden />
+          <div className={styles.float}>
+            <div className={styles.base} aria-hidden />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={styles.icon} src="/brand/icons/icon-coral.png" alt="ChoreMaxx app icon" width={240} height={240} />
+            <div className={styles.sheen} aria-hidden />
+            <div className={styles.sweep} aria-hidden />
+          </div>
         </div>
+        <div className={styles.reflection} aria-hidden />
 
         <div className={styles.t3}>
           {platform === 'android' ? (
             <p className={styles.notice}>Android is on the way. Open this link on an iPhone or iPad to get the app today.</p>
           ) : (
-            <a className={styles.badge} href={storeUrl} aria-label="Download ChoreMaxx on the App Store">
-              <AppleLogo size={30} />
-              <span className={styles.badgeText}>
-                <small>Download on the</small>
-                <b>App Store</b>
-              </span>
-            </a>
+            <span className={styles.badgeWrap}>
+              <a className={styles.badge} href={storeUrl} aria-label="Download ChoreMaxx on the App Store">
+                <AppleLogo size={30} />
+                <span className={styles.badgeText}>
+                  <small>Download on the</small>
+                  <b>App Store</b>
+                </span>
+              </a>
+            </span>
           )}
         </div>
 
         {name || normalized ? (
-          <div className={`${styles.extras} ${styles.t4}`}>
-            {name ? <span className={`${styles.glass} ${styles.invite}`}>Invited by {name}</span> : null}
+          <section className={`${styles.liquid} ${styles.card} ${styles.t4}`} aria-label="Your invitation">
+            {name ? (
+              <div className={styles.invite}>
+                <span className={styles.avatar} aria-hidden>{name.trim().charAt(0).toUpperCase()}</span>
+                <span>Invited by <b>{name}</b></span>
+              </div>
+            ) : null}
+            {name && normalized ? <div className={styles.divider} aria-hidden /> : null}
             {normalized ? (
               <>
-                <div className={`${styles.glass} ${styles.codeBox}`}>
-                  <span className={styles.codeVal}>{normalized}</span>
+                <div className={styles.codeRow}>
+                  <div>
+                    <div className={styles.codeLabel}>Promoter code</div>
+                    <div className={styles.codeVal}>{normalized}</div>
+                  </div>
                   <button type="button" className={styles.copy} data-done={copied} onClick={copyCode}>
                     {copied ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <p className={styles.hint}>After you install, enter this code in <b>Settings › Promoter code</b>.</p>
+                <p className={styles.hint}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" /></svg>
+                  <span>After you install, enter it in <b>Settings › Promoter code</b>.</span>
+                </p>
               </>
             ) : null}
-          </div>
+          </section>
         ) : null}
       </main>
     </div>
