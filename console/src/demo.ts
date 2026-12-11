@@ -59,5 +59,16 @@ export function demoData() {
   ];
   const mix = [{ act_kind: 'assign', acts: 120, actions: 320 }, { act_kind: 'speak', acts: 40, actions: 900 }, { act_kind: 'trip', acts: 30, actions: 210 }];
   const deletion = [{ reason: 'Switching to another app', n: 3 }, { reason: 'Too expensive', n: 2 }];
-  return { households, users, tickets, replies: [], errors, packs, mix, deletion };
+  const promoters = [{
+    id: 'p1', code: 'crazyfamcrew', name: 'crazyfamcrew', contact: 'Instagram @crazyfamcrew', apple_offer_code: null, notes: 'First promoter (paid influencer).', active: true, created_at: ago(1),
+    clicks: 148, clicks_7d: 148, joined: 9, trials: 7, subscribers: 3, renewals: 0, credit_packs: 2, refunds: 0, revenue: 66.96, via_offer_code: 0,
+    recent: [
+      { level: 'credits', product: 'medium', amount: 4.99, currency: 'USD', environment: 'Production', at: ago(0, 2), household_code: 'HH-7X3C' },
+      { level: 'subscribed', product: 'app.choremaxx.household.premium.yearlyv', amount: 49.99, currency: 'USD', environment: 'Production', at: ago(0, 5), household_code: 'HH-4F7K' },
+      { level: 'trial', product: null, amount: null, currency: null, environment: null, at: ago(1), household_code: 'HH-2D8Q' },
+      { level: 'joined', product: null, amount: null, currency: null, environment: null, at: ago(1, 2), household_code: 'HH-2D8Q' },
+    ],
+    per_day: Array.from({ length: 14 }, (_, i) => ({ day: new Date(Date.now() - (13 - i) * day).toISOString().slice(0, 10), clicks: i < 12 ? 0 : i === 12 ? 61 : 87, joined: i < 12 ? 0 : 4 })),
+  }];
+  return { households, users, tickets, replies: [], errors, packs, mix, deletion, promoters };
 }

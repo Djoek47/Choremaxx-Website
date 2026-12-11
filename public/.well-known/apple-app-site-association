@@ -3,11 +3,14 @@
     "apps": [],
     "details": [
       {
-        "appIDs": ["R98S6HMKZL.app.choremaxx.household"],
+        "appIDs": [
+          "R98S6HMKZL.app.choremaxx.household"
+        ],
         "paths": [
           "/auth/callback",
           "/auth/callback/*",
-          "/join/*"
+          "/join/*",
+          "/r/*"
         ]
       }
     ]

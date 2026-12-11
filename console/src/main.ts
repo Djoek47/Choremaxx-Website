@@ -292,20 +292,26 @@ type User = {
   household_code: string; household_status: Status; joined_at: string; last_seen_at: string | null;
   last_sign_in_at: string | null; xp: number; streak: number; tickets: number; errors_30d: number;
 };
+type PromoEvent = { level: 'joined' | 'trial' | 'subscribed' | 'renewed' | 'credits' | 'refund'; product: string | null; amount: number | null; currency: string | null; environment: string | null; at: string; household_code: string | null };
+type Promoter = {
+  id: string; code: string; name: string; contact: string | null; apple_offer_code: string | null; notes: string | null; active: boolean; created_at: string;
+  clicks: number; clicks_7d: number; joined: number; trials: number; subscribers: number; renewals: number; credit_packs: number; refunds: number;
+  revenue: number; via_offer_code: number; recent: PromoEvent[]; per_day: { day: string; clicks: number; joined: number }[];
+};
 type Reply = { id: string; ticket_id: string; at: string; direction: 'in' | 'out'; author: string | null; body: string };
 type ErrorGroup = { fingerprint: string; title: string; source: string; category: string | null; section?: Section | null; total: number; households: number; last_at: string; per_day: number[]; tickets?: string[] | null };
 
 // ── State ───────────────────────────────────────────────────────────────────────────────
 const S = {
   session: null as Session | null,
-  view: 'overview' as 'overview' | 'households' | 'users' | 'support' | 'credits' | 'errors',
+  view: 'overview' as 'overview' | 'households' | 'users' | 'support' | 'credits' | 'errors' | 'promoters',
   section: 'all' as 'all' | Section,
   users: [] as User[],
   reveal: false,
   /** Households whose names/emails were shown one at a time (each logged). */
   revealed: new Set<string>(),
   /** The view to return to when the search box is cleared. */
-  prevView: null as null | 'overview' | 'households' | 'users' | 'support' | 'credits' | 'errors',
+  prevView: null as null | 'overview' | 'households' | 'users' | 'support' | 'credits' | 'errors' | 'promoters',
   /** Support on phones: a ticket the person tapped (shows the thread instead of the list). */
   picked: false,
   q: '',
@@ -320,6 +326,9 @@ const S = {
   packs: [] as { month: string; pack: string; packs: number; actions: number }[],
   mix: [] as { act_kind: string; acts: number; actions: number }[],
   deletion: [] as { reason: string; n: number }[],
+  promoters: [] as Promoter[],
+  /** Promoter being edited in the form ('' = new). */
+  editPromoter: null as string | null,
   loaded: { households: false, tickets: false, extras: false, users: false },
   error: null as string | null,
   updatedAt: null as Date | null,
@@ -467,10 +476,15 @@ async function loadExtras() {
   S.deletion = (deletion.data ?? []) as typeof S.deletion;
   S.loaded.extras = true;
 }
+async function loadPromoters() {
+  const { data, error } = await sb!.rpc('console_promoters');
+  if (error) throw error;
+  S.promoters = (data ?? []) as Promoter[];
+}
 async function loadAll() {
   S.error = null;
   try {
-    await Promise.all([loadHouseholds(), loadTickets(), loadExtras(), loadUsers()]);
+    await Promise.all([loadHouseholds(), loadTickets(), loadExtras(), loadUsers(), loadPromoters()]);
     S.updatedAt = new Date();
   } catch (e) {
     S.error = (e as { message?: string }).message ?? 'Could not load data.';
@@ -839,6 +853,62 @@ const V = {
     }</div></div>`;
   },
 
+  promoters() {
+    const P = S.promoters;
+    const site = 'https://www.choremaxx.app/r/';
+    const LEVEL: Record<PromoEvent['level'], [string, string]> = {
+      joined: ['Joined', 'p-muted'], trial: ['Trial', 'p-trial'], subscribed: ['Subscribed', 'p-paid'],
+      renewed: ['Renewed', 'p-paid'], credits: ['Credits', 'p-new'], refund: ['Refund', 'p-lapsed'],
+    };
+    const money = (n: number | null) => (n == null ? '' : `${n < 0 ? '−' : ''}$${Math.abs(Number(n)).toFixed(2)}`);
+    const edit = S.editPromoter === null ? null : P.find((p) => p.code === S.editPromoter) ?? null;
+    const form = S.editPromoter === null ? '' : `
+    <form class="card" id="promoter-form" style="margin-bottom:14px">
+      <div class="section-title" style="margin-top:0"><h2>${edit ? `Edit ${esc(edit.code)}` : 'New promoter'}</h2><button class="btn ghost small" type="button" data-promo-cancel>Cancel</button></div>
+      <div class="grid two">
+        <label>Link code<input class="input" name="code" required pattern="[a-z0-9][a-z0-9\-]{1,30}" value="${esc(edit?.code ?? '')}" ${edit ? 'readonly' : ''} placeholder="lowercase, e.g. crazyfamcrew"></label>
+        <label>Name shown on the page<input class="input" name="name" required value="${esc(edit?.name ?? '')}"></label>
+        <label>Contact<input class="input" name="contact" value="${esc(edit?.contact ?? '')}" placeholder="Instagram @…"></label>
+        <label>Apple offer code (reference name)<input class="input" name="apple_offer_code" value="${esc(edit?.apple_offer_code ?? '')}" placeholder="optional"></label>
+      </div>
+      <label style="display:block;margin-top:10px">Notes (deal, commission…)<input class="input" name="notes" value="${esc(edit?.notes ?? '')}"></label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" name="active" ${edit?.active === false ? '' : 'checked'}> Active</label>
+      <div style="margin-top:12px"><button class="btn" type="submit">Save</button></div>
+    </form>`;
+    const totals = P.reduce((a, p) => ({ clicks: a.clicks + p.clicks, joined: a.joined + p.joined, subs: a.subs + p.subscribers, rev: a.rev + Number(p.revenue) }), { clicks: 0, joined: 0, subs: 0, rev: 0 });
+    return `${form}
+    <div class="grid kpis">
+      <div class="card kpi"><div class="label">Link clicks</div><div class="value num">${totals.clicks}</div><div class="delta">all promoters</div></div>
+      <div class="card kpi"><div class="label">Households joined</div><div class="value num">${totals.joined}</div><div class="delta">through a promoter</div></div>
+      <div class="card kpi"><div class="label">Paying through promoters</div><div class="value num">${totals.subs}</div><div class="delta">subscribed at least once</div></div>
+      <div class="card kpi"><div class="label">Promoter revenue</div><div class="value num">$${totals.rev.toFixed(2)}</div><div class="delta">store price, before Apple's cut, refunds taken off</div></div>
+    </div>
+    <div class="section-title"><h2>Promoters</h2><button class="btn small" type="button" data-promo-edit="">Add promoter</button></div>
+    ${P.map((p) => {
+      const link = site + p.code;
+      return `<div class="card" style="margin-bottom:14px">
+        <div class="section-title" style="margin-top:0"><h2>${esc(p.name)} ${p.active ? '' : '<span class="pill p-muted">Paused</span>'}</h2><button class="btn ghost small" type="button" data-promo-edit="${esc(p.code)}">Edit</button></div>
+        <p class="meta">${esc(p.contact ?? '')}${p.notes ? ` · ${esc(p.notes)}` : ''}</p>
+        <div class="refs" style="margin:8px 0 12px"><a href="#" class="pill p-muted" data-copy="${esc(link)}" data-copied="Link copied">${esc(link)}</a>
+          <span class="pill p-muted">Code in app: ${esc(p.code)}</span>
+          <span class="pill ${p.apple_offer_code ? 'p-paid' : 'p-muted'}">${p.apple_offer_code ? `Apple offer code ${esc(p.apple_offer_code)} · ${p.via_offer_code} used` : 'No Apple offer code yet'}</span></div>
+        <div class="grid kpis">
+          <div class="card kpi"><div class="label">Clicks</div><div class="value num">${p.clicks}</div><div class="delta">${p.clicks_7d} in 7 days</div></div>
+          <div class="card kpi"><div class="label">Joined</div><div class="value num">${p.joined}</div><div class="delta">${p.trials} started a trial</div></div>
+          <div class="card kpi"><div class="label">Subscribed</div><div class="value num">${p.subscribers}</div><div class="delta">${p.renewals} renewals · ${p.refunds} refunds</div></div>
+          <div class="card kpi"><div class="label">Revenue</div><div class="value num">$${Number(p.revenue).toFixed(2)}</div><div class="delta">${p.credit_packs} credit packs included</div></div>
+        </div>
+        <div class="grid two" style="margin-top:14px">
+          <div class="card chart"><div class="section-title" style="margin-top:0"><h2>Clicks</h2><p class="hint">last 14 days</p></div>
+            ${barSeries(p.per_day.map((d) => d.clicks), p.per_day.map((d, i) => (i % 2 ? '' : fmt(d.day + 'T12:00:00'))), (n) => String(n), `Clicks per day for ${p.code}`)}</div>
+          <div class="card"><div class="section-title" style="margin-top:0"><h2>Latest</h2><p class="hint">households by code only</p></div>
+            <div class="list">${p.recent.slice(0, 12).map((e) => `<div class="row"${e.household_code ? ` data-open="${esc(e.household_code)}" role="button" tabindex="0"` : ''}><div class="grow"><div class="title">${esc(e.household_code ?? 'Not linked yet')}</div><div class="meta">${ago(e.at)}${e.product ? ` · ${esc(e.product.replace('app.choremaxx.household.', ''))}` : ''}${e.environment && e.environment !== 'Production' ? ` · ${esc(e.environment)}` : ''}</div></div>${e.amount != null ? `<span class="num">${money(e.amount)}</span>` : ''}<span class="pill ${LEVEL[e.level][1]}">${LEVEL[e.level][0]}</span></div>`).join('') || '<p class="empty">Nothing yet. Events appear here as people use the link.</p>'}</div></div>
+        </div>
+      </div>`;
+    }).join('') || '<p class="empty">No promoters yet.</p>'}
+    <p class="hint">Clicks come from choremaxx.app/r/&lt;code&gt;. A household counts for a promoter from the first of: the code entered in the app, the link opened on the phone with the app, or the promoter's Apple offer code. Apple's own campaign numbers (App Store Connect › App Analytics › Campaigns) are the second source.</p>`;
+  },
+
   errors() {
     const max = Math.max(1, ...S.deletion.map((x) => x.n));
     const sevColor = (e: ErrorGroup) => (e.category === 'billing' || e.total >= 20 ? 'bad' : e.total >= 5 ? 'warn' : 'info');
@@ -927,6 +997,7 @@ const NAV: [typeof S.view, string, string][] = [
   ['support', 'Support', 'mic'],
   ['credits', 'Credits & AI', 'sparkles'],
   ['errors', 'Errors & feedback', 'tools'],
+  ['promoters', 'Promoters', 'gift'],
 ];
 /** Bottom tab bar on phones: one word each. */
 const SHORT: Record<typeof S.view, string> = {
@@ -936,6 +1007,7 @@ const SHORT: Record<typeof S.view, string> = {
   support: 'Support',
   credits: 'Credits',
   errors: 'Errors',
+  promoters: 'Promo',
 };
 const SUB: Record<typeof S.view, string> = {
   overview: '',
@@ -944,6 +1016,7 @@ const SUB: Record<typeof S.view, string> = {
   support: 'App messages and emails to support@choremaxx.app',
   credits: 'Packs bought and tokens spent',
   errors: 'Error reports, and why people leave',
+  promoters: 'Affiliate links: clicks, sign-ups, trials, subscriptions and credits per promoter',
 };
 const openIn = (k: Section) => S.tickets.filter((t) => t.status === 'new' && sectionOf(t) === k).length;
 function render() {
@@ -1050,12 +1123,12 @@ function subscribeLive() {
       dot.textContent = status === 'SUBSCRIBED' ? 'Live' : status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' ? 'Refreshes every 5 min' : 'Connecting…';
     });
   // Everything refreshes every 5 minutes while the page is open (also covers realtime being off).
-  setInterval(() => void Promise.all([loadHouseholds(), loadExtras(), loadTickets(), loadUsers()]).then(() => { S.updatedAt = new Date(); render(); }).catch(() => undefined), 5 * 60 * 1000);
+  setInterval(() => void Promise.all([loadHouseholds(), loadExtras(), loadTickets(), loadUsers(), loadPromoters()]).then(() => { S.updatedAt = new Date(); render(); }).catch(() => undefined), 5 * 60 * 1000);
 }
 
 // ── Events ──────────────────────────────────────────────────────────────────────────────
 document.addEventListener('click', (e) => {
-  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-go],[data-open],[data-ticket],[data-ticket-go],[data-filter],[data-store],[data-store-go],[data-section],[data-close],[data-reveal],[data-hide],[data-copy],[data-back],#retry,#close-ticket,#clear-search,#account-btn');
+  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-go],[data-open],[data-promo-edit],[data-promo-cancel],[data-ticket],[data-ticket-go],[data-filter],[data-store],[data-store-go],[data-section],[data-close],[data-reveal],[data-hide],[data-copy],[data-back],#retry,#close-ticket,#clear-search,#account-btn');
   const body = document.body;
   if (body.classList.contains('show-account') && t?.id !== 'account-btn' && !(e.target as HTMLElement).closest('.rail-foot')) {
     body.classList.remove('show-account');
@@ -1063,6 +1136,8 @@ document.addEventListener('click', (e) => {
   }
   if (!t) return;
   if (t.id === 'account-btn') { document.body.classList.toggle('show-account'); return; }
+  if (t.dataset.promoEdit !== undefined) { S.editPromoter = t.dataset.promoEdit; render(); window.scrollTo({ top: 0 }); return; }
+  if ('promoCancel' in t.dataset) { S.editPromoter = null; render(); return; }
   if (t.id === 'clear-search') { S.q = ''; ($('#search') as HTMLInputElement).value = ''; render(); return; }
   if (t.dataset.reveal) {
     const code = t.dataset.reveal;
@@ -1127,6 +1202,26 @@ async function setStatus(status: Ticket['status'], quiet = false) {
 document.addEventListener('submit', async (e) => {
   e.preventDefault();
   const form = e.target as HTMLFormElement;
+  if (form.id === 'promoter-form') {
+    const f = new FormData(form);
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (btn) btn.disabled = true;
+    const { error } = await sb!.rpc('console_promoter_save', {
+      p_code: String(f.get('code') ?? ''),
+      p_name: String(f.get('name') ?? ''),
+      p_contact: String(f.get('contact') ?? ''),
+      p_apple_offer_code: String(f.get('apple_offer_code') ?? ''),
+      p_notes: String(f.get('notes') ?? ''),
+      p_active: f.get('active') === 'on',
+    });
+    if (btn) btn.disabled = false;
+    if (error) { toast(`Couldn’t save: ${error.message}`); return; }
+    S.editPromoter = null;
+    await loadPromoters().catch(() => undefined);
+    render();
+    toast('Promoter saved');
+    return;
+  }
   if (form.id === 'signin-form') {
     if (!sb) { setSigninNote('Sign-in isn’t available right now. Try again later.', 'error'); return; }
     const submitter = (e as SubmitEvent).submitter as HTMLButtonElement | null;

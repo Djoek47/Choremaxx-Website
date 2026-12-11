@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 import { SITE_URL } from '@/lib/seo';
 
-const PRIVATE = ['/api/', '/join/', '/auth/'];
+const PRIVATE = ['/api/', '/join/', '/auth/', '/r/'];
 
 /** Search and AI crawlers are named so the policy is explicit, not implied. */
 const WELCOME = [

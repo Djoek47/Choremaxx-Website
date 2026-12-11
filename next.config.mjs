@@ -51,6 +51,10 @@ const nextConfig = {
         ],
       },
       {
+        source: '/r/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
         source: '/join/:path*',
         headers: [
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
