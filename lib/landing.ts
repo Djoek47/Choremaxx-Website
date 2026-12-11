@@ -51,7 +51,7 @@ export const LANDINGS: Landing[] = [
     screens: ['tasks', 'rankings', 'inbox'],
     points: [
       { moji: 'broom', title: 'Their own list', line: 'Each kid sees their tasks and the XP on them.' },
-      { moji: 'crown', title: 'Somebody wins the week', line: 'The Week’s Crown, with a record anyone can open.' },
+      { moji: 'crown', title: 'Gain XP, Win the week', line: 'The Week’s Crown, with a record anyone can open.' },
       { moji: 'heartHome', title: 'One phone, every kid', line: 'Switch profiles on a shared device in a tap.' },
     ],
     faq: [

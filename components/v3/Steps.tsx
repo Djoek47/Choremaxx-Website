@@ -10,7 +10,7 @@ import { SCREENS, type ScreenKey } from '@/lib/screens';
 const STEPS: { k: ScreenKey; title: string; line: string; color: string; moji: string }[] = [
   { k: 'inbox', title: 'Bring the family in', line: 'Two admins. Kids join with a link.', color: '#D85A30', moji: 'heartHome' },
   { k: 'tasks', title: 'Pick the chores', line: '150 ready-made. Tap to assign.', color: '#EF9F27', moji: 'broom' },
-  { k: 'rankings', title: 'They tap Complete', line: 'XP lands. Somebody wins the week.', color: '#378ADD', moji: 'sparkles' },
+  { k: 'rankings', title: 'They tap Complete', line: 'Gain XP, Win the week.', color: '#378ADD', moji: 'sparkles' },
   { k: 'rewards', title: 'Cash it in', line: 'Rewards they actually want.', color: '#7F77DD', moji: 'gift' },
 ];
 

@@ -8,10 +8,10 @@ import { Lightbox } from '@/components/v3/Screen';
 import { SCREENS, type ScreenKey } from '@/lib/screens';
 
 const GROUPS: { id: string; label: string; moji: string; keys: ScreenKey[] }[] = [
-  { id: 'all', label: 'All', moji: 'star', keys: ['home', 'tasks', 'rankings', 'rewards', 'groceries', 'shopping', 'trips', 'poppins', 'health', 'inbox'] },
+  { id: 'all', label: 'All', moji: 'star', keys: ['home', 'tasks', 'rankings', 'rewards', 'groceries', 'trips', 'poppins', 'health', 'inbox'] },
   { id: 'chores', label: 'Chores', moji: 'broom', keys: ['home', 'tasks', 'health', 'inbox'] },
   { id: 'wins', label: 'Rewards', moji: 'trophy', keys: ['rankings', 'rewards'] },
-  { id: 'food', label: 'Groceries', moji: 'cart', keys: ['groceries', 'shopping', 'trips'] },
+  { id: 'food', label: 'Groceries', moji: 'cart', keys: ['groceries', 'trips'] },
   { id: 'ai', label: 'Poppins', moji: 'poppins', keys: ['poppins'] },
 ];
 
