@@ -296,7 +296,8 @@ type PromoEvent = { level: 'joined' | 'trial' | 'subscribed' | 'renewed' | 'cred
 type Promoter = {
   id: string; code: string; name: string; contact: string | null; apple_offer_code: string | null; notes: string | null; active: boolean; created_at: string;
   clicks: number; clicks_7d: number; joined: number; trials: number; subscribers: number; renewals: number; credit_packs: number; refunds: number;
-  revenue: number; via_offer_code: number; recent: PromoEvent[]; per_day: { day: string; clicks: number; joined: number }[];
+  revenue: number; via_offer_code: number; recent: PromoEvent[];
+  by_source: Record<string, number>; by_campaign: { campaign: string; clicks: number; joined: number }[]; per_day: { day: string; clicks: number; joined: number }[];
 };
 type Reply = { id: string; ticket_id: string; at: string; direction: 'in' | 'out'; author: string | null; body: string };
 type ErrorGroup = { fingerprint: string; title: string; source: string; category: string | null; section?: Section | null; total: number; households: number; last_at: string; per_day: number[]; tickets?: string[] | null };
@@ -860,6 +861,10 @@ const V = {
       joined: ['Joined', 'p-muted'], trial: ['Trial', 'p-trial'], subscribed: ['Subscribed', 'p-paid'],
       renewed: ['Renewed', 'p-paid'], credits: ['Credits', 'p-new'], refund: ['Refund', 'p-lapsed'],
     };
+    const SOURCE: Record<string, string> = {
+      apple_offer_code: 'Apple offer code (automatic)', link: 'Opened the link with the app', paste: 'Pasted the link (one tap)',
+      picker: 'Picked the promoter at setup (one tap)', code: 'Typed the code', other: 'Other',
+    };
     const money = (n: number | null) => (n == null ? '' : `${n < 0 ? '−' : ''}$${Math.abs(Number(n)).toFixed(2)}`);
     const edit = S.editPromoter === null ? null : P.find((p) => p.code === S.editPromoter) ?? null;
     const form = S.editPromoter === null ? '' : `
@@ -897,6 +902,13 @@ const V = {
           <div class="card kpi"><div class="label">Joined</div><div class="value num">${p.joined}</div><div class="delta">${p.trials} started a trial</div></div>
           <div class="card kpi"><div class="label">Subscribed</div><div class="value num">${p.subscribers}</div><div class="delta">${p.renewals} renewals · ${p.refunds} refunds</div></div>
           <div class="card kpi"><div class="label">Revenue</div><div class="value num">$${Number(p.revenue).toFixed(2)}</div><div class="delta">${p.credit_packs} credit packs included</div></div>
+        </div>
+        <div class="grid two" style="margin-top:14px">
+          <div class="card"><div class="section-title" style="margin-top:0"><h2>How households were linked</h2></div>
+            <div class="list">${Object.keys(p.by_source ?? {}).length ? Object.entries(p.by_source).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="row"><div class="grow"><div class="title">${esc(SOURCE[k] ?? k)}</div></div><span class="num">${n}</span></div>`).join('') : '<p class="empty">No households linked yet.</p>'}</div></div>
+          <div class="card"><div class="section-title" style="margin-top:0"><h2>Links by tag</h2><p class="hint">add ?c=story, ?c=bio… to a link</p></div>
+            <div class="list">${(p.by_campaign ?? []).map((t) => `<div class="row"><div class="grow"><div class="title">${t.campaign ? esc(t.campaign) : 'No tag'}</div><div class="meta">${esc(site + p.code + (t.campaign ? `?c=${t.campaign}` : ''))}</div></div><span class="meta">${t.clicks} clicks · ${t.joined} joined</span></div>`).join('') || '<p class="empty">No clicks yet.</p>'}</div>
+            <div style="display:flex;gap:8px;margin-top:10px"><input class="input" data-tag-for="${esc(p.code)}" placeholder="New tag, e.g. story-dec12" style="flex:1"><button class="btn ghost small" type="button" data-tag-copy="${esc(p.code)}">Copy link</button></div></div>
         </div>
         <div class="grid two" style="margin-top:14px">
           <div class="card chart"><div class="section-title" style="margin-top:0"><h2>Clicks</h2><p class="hint">last 14 days</p></div>
@@ -1128,7 +1140,7 @@ function subscribeLive() {
 
 // ── Events ──────────────────────────────────────────────────────────────────────────────
 document.addEventListener('click', (e) => {
-  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-go],[data-open],[data-promo-edit],[data-promo-cancel],[data-ticket],[data-ticket-go],[data-filter],[data-store],[data-store-go],[data-section],[data-close],[data-reveal],[data-hide],[data-copy],[data-back],#retry,#close-ticket,#clear-search,#account-btn');
+  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-go],[data-open],[data-promo-edit],[data-promo-cancel],[data-tag-copy],[data-ticket],[data-ticket-go],[data-filter],[data-store],[data-store-go],[data-section],[data-close],[data-reveal],[data-hide],[data-copy],[data-back],#retry,#close-ticket,#clear-search,#account-btn');
   const body = document.body;
   if (body.classList.contains('show-account') && t?.id !== 'account-btn' && !(e.target as HTMLElement).closest('.rail-foot')) {
     body.classList.remove('show-account');
@@ -1138,6 +1150,13 @@ document.addEventListener('click', (e) => {
   if (t.id === 'account-btn') { document.body.classList.toggle('show-account'); return; }
   if (t.dataset.promoEdit !== undefined) { S.editPromoter = t.dataset.promoEdit; render(); window.scrollTo({ top: 0 }); return; }
   if ('promoCancel' in t.dataset) { S.editPromoter = null; render(); return; }
+  if (t.dataset.tagCopy) {
+    const input = document.querySelector<HTMLInputElement>(`[data-tag-for="${t.dataset.tagCopy}"]`);
+    const tag = (input?.value ?? '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+    const link = `https://www.choremaxx.app/r/${t.dataset.tagCopy}${tag ? `?c=${tag}` : ''}`;
+    navigator.clipboard.writeText(link).then(() => toast(`Copied ${link}`), () => toast(link));
+    return;
+  }
   if (t.id === 'clear-search') { S.q = ''; ($('#search') as HTMLInputElement).value = ''; render(); return; }
   if (t.dataset.reveal) {
     const code = t.dataset.reveal;

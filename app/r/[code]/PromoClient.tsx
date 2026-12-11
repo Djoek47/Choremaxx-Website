@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 
-import { normalizePromoCode, promoAppStoreUrl } from '@/lib/promo';
+import { normalizePromoCode, normalizePromoTag, promoAppStoreUrl, promoRedeemUrl } from '@/lib/promo';
 
 import styles from '../../auth/callback/bridge.module.css';
 
@@ -13,52 +13,66 @@ function platformOf(ua: string): 'ios' | 'android' | 'desktop' {
   return 'desktop';
 }
 
-export default function PromoClient({ code }: { code: string }) {
+type Click = { name: string | null; click: string | null; offerCode: string | null };
+
+/**
+ * choremaxx.app/r/<code>[?c=<tag>] — a promoter's link.
+ *
+ * Nobody types anything:
+ *  - With the promoter's Apple offer code set, the button opens Apple's redeem page: the offer is
+ *    filled in and Apple tags the subscription, so it's credited automatically.
+ *  - The button also copies this exact link (with its click key). The app offers a one-tap
+ *    "Paste" on first launch, which links the household to this click and its tag.
+ *  - With the app already installed, the link opens it directly and is credited the same way.
+ */
+export default function PromoClient({ code, tag }: { code: string; tag: string }) {
   const normalized = useMemo(() => normalizePromoCode(code), [code]);
-  const storeUrl = useMemo(() => promoAppStoreUrl(normalized), [normalized]);
-  const [name, setName] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const linkTag = useMemo(() => normalizePromoTag(tag), [tag]);
+  const [info, setInfo] = useState<Click>({ name: null, click: null, offerCode: null });
 
   useEffect(() => {
     if (!normalized) return;
-    // One click per code per browser session, so reloads don't inflate the count.
-    const key = `cmx-promo-${normalized}`;
     try {
       localStorage.setItem('cmx-promo-code', normalized);
-      const known = sessionStorage.getItem(key);
-      if (known !== null) {
-        if (known) setName(known);
-        return;
-      }
-      sessionStorage.setItem(key, '');
     } catch {}
     fetch('/api/promo-click', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         code: normalized,
+        tag: linkTag || null,
         platform: platformOf(navigator.userAgent),
         referrer: document.referrer || null,
       }),
       keepalive: true,
     })
       .then((r) => r.json())
-      .then((d: { ok?: boolean; name?: string }) => {
-        if (!d?.ok || !d.name) return;
-        setName(d.name);
-        try {
-          sessionStorage.setItem(key, d.name);
-        } catch {}
+      .then((d: { ok?: boolean; name?: string; click?: string; offerCode?: string | null }) => {
+        if (d?.ok) setInfo({ name: d.name ?? null, click: d.click ?? null, offerCode: d.offerCode ?? null });
       })
       .catch(() => {});
-  }, [normalized]);
+  }, [normalized, linkTag]);
 
-  async function copyCode() {
+  const storeUrl = info.offerCode ? promoRedeemUrl(info.offerCode) : promoAppStoreUrl(normalized, linkTag);
+
+  /** The link the app recognises when pasted: who, which tag, which click. */
+  const pasteLink = useMemo(() => {
+    if (!normalized) return '';
+    const q = new URLSearchParams();
+    if (linkTag) q.set('c', linkTag);
+    if (info.click) q.set('k', info.click);
+    const qs = q.toString();
+    return `https://www.choremaxx.app/r/${normalized}${qs ? `?${qs}` : ''}`;
+  }, [normalized, linkTag, info.click]);
+
+  async function goToStore(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (!pasteLink) return;
+    e.preventDefault();
     try {
-      await navigator.clipboard.writeText(normalized);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      // Inside the tap, so Safari allows it. Lets the app link this install with one tap later.
+      await navigator.clipboard.writeText(pasteLink);
     } catch {}
+    window.location.href = storeUrl;
   }
 
   return (
@@ -77,22 +91,17 @@ export default function PromoClient({ code }: { code: string }) {
         </div>
 
         <h1 className={styles.title}>Make chores the game of the house</h1>
-        <p className={styles.sub}>{name ? `Invited by ${name}` : 'Chores, rewards and streaks for the whole family.'}</p>
+        <p className={styles.sub}>{info.name ? `Invited by ${info.name}` : 'Chores, rewards and streaks for the whole family.'}</p>
 
         <div className={styles.actions}>
-          <a className={styles.primary} href={storeUrl}>
-            Get it on the App Store
+          <a className={styles.primary} href={storeUrl} onClick={goToStore}>
+            {info.offerCode ? 'Get the offer on the App Store' : 'Get it on the App Store'}
           </a>
-          {normalized ? (
-            <button type="button" className={styles.secondary} onClick={copyCode} style={{ cursor: 'pointer', font: 'inherit', fontWeight: 700 }}>
-              {copied ? 'Code copied' : `Copy code ${normalized}`}
-            </button>
-          ) : null}
         </div>
 
         {normalized ? (
           <p className={styles.help}>
-            After you install, open Settings › Promoter code in Choremaxx and enter <strong>{normalized}</strong>.
+            When you open Choremaxx, tap <strong>Paste</strong> when it asks who sent you, so {info.name ?? 'they'} get credit.
           </p>
         ) : null}
       </main>
