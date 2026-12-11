@@ -147,7 +147,6 @@
 .badgeText small { font-size: 10.5px; font-weight: 500; letter-spacing: 0.01em; margin-bottom: 3px; }
 .badgeText b { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
 
-.badgeCol { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .notice { margin: 0; max-width: 300px; font-size: 15.5px; font-weight: 600; color: rgba(255, 255, 255, 0.82); line-height: 1.45; }
 
 /* ── Liquid-glass card: invite + code ──────────────────────────────────────── */
@@ -165,19 +164,14 @@
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.card { margin-top: 28px; width: min(100%, 340px); border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 12px; text-align: left; }
-.invite { display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(255, 255, 255, 0.7); font-weight: 500; }
-.invite b { color: #fff; font-weight: 650; }
+.invitePill { margin-top: 26px; display: inline-flex; align-items: center; gap: 10px; padding: 7px 18px 7px 7px; border-radius: 999px; font-size: 14px; color: rgba(255, 255, 255, 0.72); font-weight: 500; }
+.invitePill b { color: #fff; font-weight: 650; }
 .avatar {
   flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
   font-size: 13px; font-weight: 800; color: #fff;
   background: linear-gradient(145deg, #F08A5D, #C2461F);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 4px 10px -4px rgba(214, 90, 48, 0.8);
 }
-.divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent); }
-.hint { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: rgba(255, 255, 255, 0.55); font-weight: 500; line-height: 1.45; }
-.hint b { color: rgba(255, 255, 255, 0.88); font-weight: 600; }
-.hint svg { flex: none; margin-top: 2px; opacity: 0.7; }
 
 /* ── Sequence ──────────────────────────────────────────────────────────────── */
 .t1 { animation: rise 0.9s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }

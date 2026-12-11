@@ -8,7 +8,7 @@ import { normalizePromoCode, normalizePromoTag, promoAppStoreUrl, promoRedeemUrl
 import styles from './promo.module.css';
 
 type Platform = 'ios' | 'android' | 'desktop';
-type Click = { name: string | null; click: string | null; offerCode: string | null };
+type Click = { name: string | null; offerCode: string | null };
 
 function platformOf(ua: string): Platform {
   if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && 'ontouchend' in document)) return 'ios';
@@ -19,25 +19,37 @@ function platformOf(ua: string): Platform {
 /**
  * choremaxx.app/r/<code>[?c=<tag>] — a promoter's link.
  *
- * Nobody types anything:
- *  - With the promoter's Apple offer code set, the badge opens Apple's redeem page: the offer is
- *    filled in and Apple tags the subscription, so it's credited automatically.
- *  - The badge also copies this exact link (with its click key). The app offers a one-tap
- *    "Paste" on first launch, which links the household to this click and its tag.
- *  - With the app already installed, the link opens it directly and is credited the same way.
+ * The visitor never types or pastes anything. Credit is automatic:
+ *  - the visit is counted here (per promoter and per ?c= tag);
+ *  - the App Store link carries the promoter as Apple campaign (ct), so App Store Connect counts
+ *    downloads, sales and proceeds per promoter;
+ *  - with the promoter's Apple offer code set, the badge opens Apple's redeem page with the
+ *    offer filled in, and Apple tags every subscription;
+ *  - with the app already installed, the link opens it and the household is credited.
  */
 export default function PromoClient({ code, tag }: { code: string; tag: string }) {
   const normalized = useMemo(() => normalizePromoCode(code), [code]);
   const linkTag = useMemo(() => normalizePromoTag(tag), [tag]);
-  const [info, setInfo] = useState<Click>({ name: null, click: null, offerCode: null });
+  const [info, setInfo] = useState<Click>({ name: null, offerCode: null });
   const [platform, setPlatform] = useState<Platform>('ios');
 
   useEffect(() => {
-    setPlatform(platformOf(navigator.userAgent));
+    const p = platformOf(navigator.userAgent);
+    setPlatform(p);
     if (!normalized) return;
     try {
       localStorage.setItem('cmx-promo-code', normalized);
     } catch {}
+    const ios = p === 'ios';
+    let sent = false;
+    // On iPhone the link goes straight on to the App Store, the way creator links usually do:
+    // as soon as the visit is counted, or after a short wait if the network is slow.
+    const goOn = (offerCode: string | null) => {
+      if (!ios || sent) return;
+      sent = true;
+      window.location.replace(offerCode ? promoRedeemUrl(offerCode) : promoAppStoreUrl(normalized, linkTag));
+    };
+    const fallback = window.setTimeout(() => goOn(null), 1800);
     // The server counts one visit per visitor per day, so reloads don't inflate the count.
     fetch('/api/promo-click', {
       method: 'POST',
@@ -45,41 +57,25 @@ export default function PromoClient({ code, tag }: { code: string; tag: string }
       body: JSON.stringify({
         code: normalized,
         tag: linkTag || null,
-        platform: platformOf(navigator.userAgent),
+        platform: p,
         referrer: document.referrer || null,
       }),
       keepalive: true,
     })
       .then((r) => r.json())
-      .then((d: { ok?: boolean; name?: string; click?: string; offerCode?: string | null }) => {
-        if (d?.ok) setInfo({ name: d.name ?? null, click: d.click ?? null, offerCode: d.offerCode ?? null });
+      .then((d: { ok?: boolean; name?: string; offerCode?: string | null }) => {
+        if (d?.ok) setInfo({ name: d.name ?? null, offerCode: d.offerCode ?? null });
+        window.clearTimeout(fallback);
+        goOn(d?.ok ? d.offerCode ?? null : null);
       })
-      .catch(() => {});
+      .catch(() => {
+        window.clearTimeout(fallback);
+        goOn(null);
+      });
+    return () => window.clearTimeout(fallback);
   }, [normalized, linkTag]);
 
   const storeUrl = info.offerCode ? promoRedeemUrl(info.offerCode) : promoAppStoreUrl(normalized, linkTag);
-
-  /** The link the app recognises when pasted: who, which tag, which click. */
-  const pasteLink = useMemo(() => {
-    if (!normalized) return '';
-    const q = new URLSearchParams();
-    if (linkTag) q.set('c', linkTag);
-    if (info.click) q.set('k', info.click);
-    const qs = q.toString();
-    return `https://www.choremaxx.app/r/${normalized}${qs ? `?${qs}` : ''}`;
-  }, [normalized, linkTag, info.click]);
-
-  async function goToStore(e: React.MouseEvent<HTMLAnchorElement>) {
-    if (!pasteLink) return;
-    e.preventDefault();
-    try {
-      // Inside the tap, so Safari allows it. Lets the app link this install with one tap later.
-      await navigator.clipboard.writeText(pasteLink);
-    } catch {}
-    window.location.href = storeUrl;
-  }
-
-  const who = info.name ?? 'they';
 
   return (
     <div className={styles.page}>
@@ -107,44 +103,23 @@ export default function PromoClient({ code, tag }: { code: string; tag: string }
           {platform === 'android' ? (
             <p className={styles.notice}>Android is on the way. Open this link on an iPhone or iPad to get the app today.</p>
           ) : (
-            <div className={styles.badgeCol}>
-              <span className={styles.badgeWrap}>
-                <a
-                  className={styles.badge}
-                  href={storeUrl}
-                  onClick={goToStore}
-                  aria-label="Download ChoreMaxx on the App Store"
-                >
-                  <AppleLogo size={30} />
-                  <span className={styles.badgeText}>
-                    <small>Download on the</small>
-                    <b>App Store</b>
-                  </span>
-                </a>
-              </span>
-            </div>
+            <span className={styles.badgeWrap}>
+              <a className={styles.badge} href={storeUrl} aria-label="Download ChoreMaxx on the App Store">
+                <AppleLogo size={30} />
+                <span className={styles.badgeText}>
+                  <small>Download on the</small>
+                  <b>App Store</b>
+                </span>
+              </a>
+            </span>
           )}
         </div>
 
-        {normalized ? (
-          <section className={`${styles.liquid} ${styles.card} ${styles.t4}`} aria-label="Your invitation">
-            {info.name ? (
-              <>
-                <div className={styles.invite}>
-                  <span className={styles.avatar} aria-hidden>{info.name.trim().charAt(0).toUpperCase()}</span>
-                  <span>Invited by <b>{info.name}</b></span>
-                </div>
-                <div className={styles.divider} aria-hidden />
-              </>
-            ) : null}
-            <p className={styles.hint}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <rect x="8" y="3" width="8" height="4" rx="1.5" />
-                <path d="M16 5h1.5A1.5 1.5 0 0 1 19 6.5v13A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-13A1.5 1.5 0 0 1 6.5 5H8" />
-              </svg>
-              <span>When you open ChoreMaxx, tap <b>Paste</b> when it asks who sent you, so {who} get credit.</span>
-            </p>
-          </section>
+        {info.name ? (
+          <div className={`${styles.liquid} ${styles.invitePill} ${styles.t4}`}>
+            <span className={styles.avatar} aria-hidden>{info.name.trim().charAt(0).toUpperCase()}</span>
+            <span>Invited by <b>{info.name}</b></span>
+          </div>
         ) : null}
       </main>
     </div>
