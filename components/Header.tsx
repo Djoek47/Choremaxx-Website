@@ -12,7 +12,7 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Auth / invite bridges stay full-bleed without marketing chrome (avoids Referer leaks).
-  if (pathname?.startsWith('/auth') || pathname?.startsWith('/join')) {
+  if (pathname?.startsWith('/auth') || pathname?.startsWith('/join') || pathname?.startsWith('/r/')) {
     return null;
   }
 

@@ -48,7 +48,7 @@ const columns = [
 export default function Footer() {
   const pathname = usePathname();
 
-  if (pathname?.startsWith('/auth') || pathname?.startsWith('/join')) {
+  if (pathname?.startsWith('/auth') || pathname?.startsWith('/join') || pathname?.startsWith('/r/')) {
     return null;
   }
 

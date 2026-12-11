@@ -1,0 +1,152 @@
+/* The promoter landing page: a glass, App-Store-style product card. It deliberately shares nothing
+ * with the site chrome, so it reads as the way to the App Store rather than as our website. */
+.page {
+  --ink: #14161B;
+  --ink-2: rgba(20, 22, 27, 0.62);
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --hair: rgba(20, 22, 27, 0.12);
+  --shade: rgba(60, 30, 20, 0.22);
+  --wash: linear-gradient(180deg, rgba(255, 244, 238, 0.55), rgba(240, 244, 255, 0.78));
+  --get: #0A84FF;
+  --get-2: #3395FF;
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  .page {
+    --ink: #F5F6F8;
+    --ink-2: rgba(245, 246, 248, 0.64);
+    --glass: rgba(34, 34, 40, 0.52);
+    --glass-edge: rgba(255, 255, 255, 0.16);
+    --hair: rgba(255, 255, 255, 0.14);
+    --shade: rgba(0, 0, 0, 0.5);
+    --wash: linear-gradient(180deg, rgba(14, 12, 16, 0.5), rgba(8, 10, 18, 0.82));
+  }
+}
+
+/* Backdrop: the app icon, blown up and blurred, the way an App Store page tints itself from its icon. */
+.backdrop { position: absolute; inset: -20%; z-index: 0; pointer-events: none; }
+.backdrop img { width: 100%; height: 100%; object-fit: cover; filter: blur(70px) saturate(1.9); transform: scale(1.4); opacity: 0.95; }
+.wash { position: absolute; inset: 0; z-index: 1; background: var(--wash); pointer-events: none; }
+
+.wrap {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(32px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 30px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 24px 60px -28px var(--shade);
+}
+
+/* tiny top bar */
+.top { display: flex; align-items: center; justify-content: center; padding-top: 6px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: 0.01em;
+  background: var(--glass); border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+}
+
+/* product card */
+.hero { padding: 26px 22px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.icon {
+  width: 124px; height: 124px; border-radius: 28px; display: block;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 26px 40px -16px rgba(20, 8, 4, 0.55), 0 8px 14px -6px rgba(0, 0, 0, 0.3);
+  animation: float 6s ease-in-out infinite;
+}
+.name { margin: 4px 0 0; font-size: 32px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
+.tag { margin: -6px 0 0; font-size: 16px; color: var(--ink-2); font-weight: 500; }
+
+.invite {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  background: rgba(10, 132, 255, 0.14); color: var(--get); border: 1px solid rgba(10, 132, 255, 0.28);
+}
+
+.getrow { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; margin-top: 4px; }
+.get {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  width: min(100%, 320px); height: 54px; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
+  font-size: 18px; font-weight: 700; letter-spacing: 0.01em; color: #fff;
+  background: linear-gradient(180deg, var(--get-2), var(--get));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 14px 28px -10px rgba(10, 132, 255, 0.65);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s;
+  overflow: hidden;
+}
+.get::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%); transform: translateX(-120%); animation: shine 4.2s 1.2s ease-in-out infinite; }
+.get:active { transform: scale(0.97); }
+.get:hover { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 18px 34px -10px rgba(10, 132, 255, 0.8); }
+.fine { font-size: 12.5px; color: var(--ink-2); font-weight: 500; }
+
+/* info row, like the App Store's row of facts */
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 6px; }
+.fact { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 6px; text-align: center; }
+.fact + .fact { border-left: 1px solid var(--hair); }
+.fact small { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-2); text-transform: uppercase; }
+.fact b { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.fact span { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+
+/* screens */
+.shotsHead { margin: 6px 4px -4px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.shots {
+  display: flex; gap: 12px; overflow-x: auto; padding: 4px 18px 18px; margin: 0 -18px;
+  scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.shots::-webkit-scrollbar { display: none; }
+.shot {
+  flex: 0 0 auto; width: 176px; aspect-ratio: 438 / 883; border-radius: 22px; overflow: hidden; scroll-snap-align: center;
+  background: #1A0F0B; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 20px 36px -18px var(--shade);
+  opacity: 0; transform: translateY(18px); animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* promoter code */
+.code { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.codeTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.codeLabel { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.codeVal { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 22px; font-weight: 700; letter-spacing: 0.02em; word-break: break-all; }
+.copy {
+  flex: none; height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--glass-edge); cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 700; color: var(--get); background: rgba(10, 132, 255, 0.12);
+  transition: transform 0.2s, background 0.2s;
+}
+.copy:active { transform: scale(0.95); }
+.copy[data-done='true'] { color: #1F9D55; background: rgba(31, 157, 85, 0.14); }
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.steps li { display: flex; gap: 10px; align-items: center; font-size: 14.5px; color: var(--ink-2); font-weight: 500; }
+.steps li b { color: var(--ink); font-weight: 700; }
+.n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; background: var(--get); }
+
+.notice { padding: 14px 18px; font-size: 14.5px; font-weight: 600; text-align: center; color: var(--ink); }
+.foot { text-align: center; font-size: 12px; color: var(--ink-2); padding: 4px 0 0; }
+
+/* entrance */
+.in { opacity: 0; transform: translateY(16px); animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+
+@media (min-width: 720px) {
+  .wrap { padding-top: 40px; gap: 18px; }
+  .shot { width: 196px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon, .get::after { animation: none; }
+  .in, .shot { animation: none; opacity: 1; transform: none; }
+}
