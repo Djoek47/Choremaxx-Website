@@ -15,7 +15,8 @@ export async function POST(req: Request) {
   const platform = ['ios', 'android', 'desktop'].includes(String(body.platform)) ? String(body.platform) : 'other';
   const country = req.headers.get('x-vercel-ip-country') ?? null;
   const tag = normalizePromoTag(body.tag) || null;
-  // Same visitor within a day counts once. Only a one-way hash leaves this function, never the IP.
+  // Same visitor within a day counts once. The IP goes to the database only to be hashed there,
+  // kept 72 hours, so the app's first launch on the same network can be credited to this link.
   const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim();
   const ua = req.headers.get('user-agent') ?? '';
   const day = new Date().toISOString().slice(0, 10);
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
         Authorization: `Bearer ${PROMO_SUPABASE_KEY}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ p_code: code, p_platform: platform, p_country: country, p_referrer: referrer, p_campaign: tag, p_visitor: visitor }),
+      body: JSON.stringify({ p_code: code, p_platform: platform, p_country: country, p_referrer: referrer, p_campaign: tag, p_visitor: visitor, p_ip: ip || null }),
       cache: 'no-store',
     });
     const data = (await res.json().catch(() => null)) as
