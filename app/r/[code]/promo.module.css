@@ -1,152 +1,140 @@
-/* The promoter landing page: a glass, App-Store-style product card. It deliberately shares nothing
- * with the site chrome, so it reads as the way to the App Store rather than as our website. */
+/* Promoter landing page: a dark launch screen. "Now Available", the app icon materialising out of
+ * frosted glass in a warm glow, and the App Store badge. Always dark, like the launch video. */
+@property --reveal {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
 .page {
-  --ink: #14161B;
-  --ink-2: rgba(20, 22, 27, 0.62);
-  --glass: rgba(255, 255, 255, 0.58);
-  --glass-edge: rgba(255, 255, 255, 0.85);
-  --hair: rgba(20, 22, 27, 0.12);
-  --shade: rgba(60, 30, 20, 0.22);
-  --wash: linear-gradient(180deg, rgba(255, 244, 238, 0.55), rgba(240, 244, 255, 0.78));
-  --get: #0A84FF;
-  --get-2: #3395FF;
   position: relative;
   min-height: 100dvh;
   overflow: hidden;
-  color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  background: #060403;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', 'Helvetica Neue', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-}
-@media (prefers-color-scheme: dark) {
-  .page {
-    --ink: #F5F6F8;
-    --ink-2: rgba(245, 246, 248, 0.64);
-    --glass: rgba(34, 34, 40, 0.52);
-    --glass-edge: rgba(255, 255, 255, 0.16);
-    --hair: rgba(255, 255, 255, 0.14);
-    --shade: rgba(0, 0, 0, 0.5);
-    --wash: linear-gradient(180deg, rgba(14, 12, 16, 0.5), rgba(8, 10, 18, 0.82));
-  }
+  display: grid;
+  place-items: center;
+  padding: max(28px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
 }
 
-/* Backdrop: the app icon, blown up and blurred, the way an App Store page tints itself from its icon. */
-.backdrop { position: absolute; inset: -20%; z-index: 0; pointer-events: none; }
-.backdrop img { width: 100%; height: 100%; object-fit: cover; filter: blur(70px) saturate(1.9); transform: scale(1.4); opacity: 0.95; }
-.wash { position: absolute; inset: 0; z-index: 1; background: var(--wash); pointer-events: none; }
+/* warm light behind the icon */
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(140vw, 980px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(214, 90, 48, 0.5), rgba(150, 56, 28, 0.22) 48%, transparent 72%);
+  opacity: 0;
+  animation: glowIn 2.4s 0.4s ease forwards, breathe 6s 3s ease-in-out infinite;
+  pointer-events: none;
+}
+.vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, transparent 40%, rgba(0, 0, 0, 0.7) 100%); pointer-events: none; }
 
-.wrap {
+.stage {
   position: relative;
   z-index: 2;
-  width: min(100%, 560px);
-  margin: 0 auto;
-  padding: max(20px, env(safe-area-inset-top)) 18px max(32px, env(safe-area-inset-bottom));
+  width: min(100%, 420px);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  text-align: center;
 }
 
-.glass {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(34px) saturate(190%);
-  backdrop-filter: blur(34px) saturate(190%);
-  border: 1px solid var(--glass-edge);
-  border-radius: 30px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 24px 60px -28px var(--shade);
-}
+.title { color: #fff; margin: 0; font-size: clamp(34px, 9vw, 44px); line-height: 1.05; font-weight: 700; letter-spacing: -0.025em; }
+.sub { margin: 10px 0 0; font-size: clamp(17px, 4.6vw, 20px); font-weight: 600; color: rgba(255, 255, 255, 0.72); letter-spacing: -0.01em; }
 
-/* tiny top bar */
-.top { display: flex; align-items: center; justify-content: center; padding-top: 6px; }
-.pill {
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: 0.01em;
-  background: var(--glass); border: 1px solid var(--glass-edge);
-  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+/* the icon: a glass tile that fills with the real icon */
+.iconWrap {
+  position: relative;
+  width: min(62vw, 250px);
+  aspect-ratio: 1;
+  margin: clamp(28px, 7vh, 52px) 0;
+  border-radius: 22.37%;
+  isolation: isolate;
+  animation: lift 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-
-/* product card */
-.hero { padding: 26px 22px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.iconWrap::before { content: ''; position: absolute; inset: -34%; z-index: -1; background: radial-gradient(closest-side, rgba(214, 90, 48, 0.5), rgba(214, 90, 48, 0.16) 55%, transparent 74%); pointer-events: none; }
+.base { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.08)); border: 1px solid rgba(255, 255, 255, 0.22); }
 .icon {
-  width: 124px; height: 124px; border-radius: 28px; display: block;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 26px 40px -16px rgba(20, 8, 4, 0.55), 0 8px 14px -6px rgba(0, 0, 0, 0.3);
-  animation: float 6s ease-in-out infinite;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  display: block;
+  --reveal: 100%;
+  -webkit-mask-image: linear-gradient(45deg, #000 var(--reveal), transparent calc(var(--reveal) + 38%));
+  mask-image: linear-gradient(45deg, #000 var(--reveal), transparent calc(var(--reveal) + 38%));
+  animation: reveal 3s 0.7s cubic-bezier(0.3, 0.1, 0.2, 1) backwards;
 }
-.name { margin: 4px 0 0; font-size: 32px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
-.tag { margin: -6px 0 0; font-size: 16px; color: var(--ink-2); font-weight: 500; }
-
-.invite {
-  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
-  background: rgba(10, 132, 255, 0.14); color: var(--get); border: 1px solid rgba(10, 132, 255, 0.28);
+/* glass sheen left over the icon once it has filled in */
+.sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.1));
+  box-shadow: 0 1px 1px rgba(255, 255, 255, 0.5) inset, 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+  pointer-events: none;
 }
 
-.getrow { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; margin-top: 4px; }
-.get {
-  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  width: min(100%, 320px); height: 54px; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
-  font-size: 18px; font-weight: 700; letter-spacing: 0.01em; color: #fff;
-  background: linear-gradient(180deg, var(--get-2), var(--get));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 14px 28px -10px rgba(10, 132, 255, 0.65);
+/* App Store badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 56px;
+  padding: 0 18px 0 14px;
+  border-radius: 11px;
+  background: #000;
+  border: 1px solid #A6A6A6;
+  color: #fff;
+  text-decoration: none;
   transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s;
-  overflow: hidden;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
 }
-.get::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%); transform: translateX(-120%); animation: shine 4.2s 1.2s ease-in-out infinite; }
-.get:active { transform: scale(0.97); }
-.get:hover { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 18px 34px -10px rgba(10, 132, 255, 0.8); }
-.fine { font-size: 12.5px; color: var(--ink-2); font-weight: 500; }
+.badge:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -12px rgba(214, 90, 48, 0.55); }
+.badge:active { transform: scale(0.97); }
+.badgeText { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; text-align: left; }
+.badgeText small { font-size: 10.5px; font-weight: 500; letter-spacing: 0.01em; margin-bottom: 3px; }
+.badgeText b { font-size: 25px; font-weight: 600; letter-spacing: -0.02em; }
 
-/* info row, like the App Store's row of facts */
-.facts { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 6px; }
-.fact { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 6px; text-align: center; }
-.fact + .fact { border-left: 1px solid var(--hair); }
-.fact small { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-2); text-transform: uppercase; }
-.fact b { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
-.fact span { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+.notice { margin: 0; max-width: 300px; font-size: 15.5px; font-weight: 600; color: rgba(255, 255, 255, 0.8); line-height: 1.45; }
 
-/* screens */
-.shotsHead { margin: 6px 4px -4px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-.shots {
-  display: flex; gap: 12px; overflow-x: auto; padding: 4px 18px 18px; margin: 0 -18px;
-  scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+/* invite + code: small glass pills under the badge */
+.extras { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.glass {
+  background: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset;
 }
-.shots::-webkit-scrollbar { display: none; }
-.shot {
-  flex: 0 0 auto; width: 176px; aspect-ratio: 438 / 883; border-radius: 22px; overflow: hidden; scroll-snap-align: center;
-  background: #1A0F0B; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 20px 36px -18px var(--shade);
-  opacity: 0; transform: translateY(18px); animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-.shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.invite { padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.codeBox { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 999px; }
+.codeVal { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 16px; font-weight: 700; letter-spacing: 0.02em; }
+.copy { height: 34px; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 700; color: #000; background: #fff; transition: transform 0.2s, background 0.2s; }
+.copy:active { transform: scale(0.94); }
+.copy[data-done='true'] { background: #86efac; }
+.hint { margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.55); font-weight: 500; max-width: 290px; line-height: 1.45; }
+.hint b { color: rgba(255, 255, 255, 0.85); font-weight: 600; }
 
-/* promoter code */
-.code { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
-.codeTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.codeLabel { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
-.codeVal { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 22px; font-weight: 700; letter-spacing: 0.02em; word-break: break-all; }
-.copy {
-  flex: none; height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--glass-edge); cursor: pointer;
-  font: inherit; font-size: 15px; font-weight: 700; color: var(--get); background: rgba(10, 132, 255, 0.12);
-  transition: transform 0.2s, background 0.2s;
-}
-.copy:active { transform: scale(0.95); }
-.copy[data-done='true'] { color: #1F9D55; background: rgba(31, 157, 85, 0.14); }
-.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.steps li { display: flex; gap: 10px; align-items: center; font-size: 14.5px; color: var(--ink-2); font-weight: 500; }
-.steps li b { color: var(--ink); font-weight: 700; }
-.n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; background: var(--get); }
+/* sequence */
+.t1 { animation: rise 0.9s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.t2 { animation: rise 0.9s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.t3 { animation: rise 0.9s 3.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.t4 { animation: rise 0.9s 3.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 
-.notice { padding: 14px 18px; font-size: 14.5px; font-weight: 600; text-align: center; color: var(--ink); }
-.foot { text-align: center; font-size: 12px; color: var(--ink-2); padding: 4px 0 0; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes reveal { from { --reveal: -38%; } to { --reveal: 100%; } }
+@keyframes lift { from { opacity: 0; transform: scale(0.92); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes glowIn { to { opacity: 1; } }
+@keyframes breathe { 0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 0.82; transform: translate(-50%, -50%) scale(1.05); } }
 
-/* entrance */
-.in { opacity: 0; transform: translateY(16px); animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-
-@keyframes rise { to { opacity: 1; transform: none; } }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@keyframes shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
-
-@media (min-width: 720px) {
-  .wrap { padding-top: 40px; gap: 18px; }
-  .shot { width: 196px; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .icon, .get::after { animation: none; }
-  .in, .shot { animation: none; opacity: 1; transform: none; }
+  .glow, .iconWrap, .icon, .t1, .t2, .t3, .t4 { animation: none; opacity: 1; }
+  .glow { opacity: 1; }
 }

@@ -15,16 +15,6 @@ function platformOf(ua: string): Platform {
   return 'desktop';
 }
 
-const SHOTS: [string, string][] = [
-  ['tasks', 'Everyone’s own task list'],
-  ['home', 'Today at a glance'],
-  ['rewards', 'Rewards the kids can request'],
-  ['rankings', 'The weekly leaderboard'],
-  ['groceries', 'A grocery list that sorts itself'],
-  ['shopping', 'Shopping in walking order'],
-  ['poppins', 'Poppins, the AI assistant'],
-];
-
 export default function PromoClient({ code }: { code: string }) {
   const normalized = useMemo(() => normalizePromoCode(code), [code]);
   const storeUrl = useMemo(() => promoAppStoreUrl(normalized), [normalized]);
@@ -75,83 +65,52 @@ export default function PromoClient({ code }: { code: string }) {
     } catch {}
   }
 
-  const delay = (n: number) => ({ animationDelay: `${n}s` });
-
   return (
     <div className={styles.page}>
-      <div className={styles.backdrop} aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/icons/icon-coral.png" alt="" />
-      </div>
-      <div className={styles.wash} aria-hidden />
+      <div className={styles.glow} aria-hidden />
+      <div className={styles.vignette} aria-hidden />
 
-      <main className={styles.wrap}>
-        <div className={`${styles.top} ${styles.in}`}>
-          <span className={styles.pill}>
-            <AppleLogo size={15} />
-            Available on the App Store
-          </span>
-        </div>
+      <main className={styles.stage}>
+        <h1 className={`${styles.title} ${styles.t1}`}>Now Available</h1>
+        <p className={`${styles.sub} ${styles.t2}`}>Choremaxx</p>
 
-        <section className={`${styles.glass} ${styles.hero} ${styles.in}`} style={delay(0.08)} aria-label="ChoreMaxx">
+        <div className={styles.iconWrap}>
+          <div className={styles.base} aria-hidden />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.icon} src="/brand/icons/icon-coral.png" alt="ChoreMaxx app icon" width={124} height={124} />
-          <h1 className={styles.name}>ChoreMaxx</h1>
-          <p className={styles.tag}>Chores, rewards &amp; groceries for the whole family</p>
-
-          {name ? <span className={styles.invite}>Invited by {name}</span> : null}
-
-          <div className={styles.getrow}>
-            {platform === 'android' ? (
-              <p className={styles.notice}>Android is on the way. Open this link on an iPhone or iPad to get the app today.</p>
-            ) : (
-              <>
-                <a className={styles.get} href={storeUrl} aria-label="Get ChoreMaxx on the App Store">
-                  <AppleLogo size={22} />
-                  Get
-                </a>
-                <span className={styles.fine}>Free to download · In-App Purchases</span>
-              </>
-            )}
-          </div>
-        </section>
-
-        <section className={`${styles.glass} ${styles.facts} ${styles.in}`} style={delay(0.16)} aria-label="At a glance">
-          <div className={styles.fact}><small>Free trial</small><b>7 days</b><span>to try it</span></div>
-          <div className={styles.fact}><small>From</small><b>$6.99</b><span>per month</span></div>
-          <div className={styles.fact}><small>Works on</small><b>iPhone</b><span>&amp; iPad</span></div>
-        </section>
-
-        <h2 className={`${styles.shotsHead} ${styles.in}`} style={delay(0.22)}>Preview</h2>
-        <div className={styles.shots} role="region" aria-label="App screens" tabIndex={0}>
-          {SHOTS.map(([k, alt], i) => (
-            <div key={k} className={styles.shot} style={delay(0.28 + i * 0.07)}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/screens/${k}.webp`} alt={alt} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
-            </div>
-          ))}
+          <img className={styles.icon} src="/brand/icons/icon-coral.png" alt="ChoreMaxx app icon" width={250} height={250} />
+          <div className={styles.sheen} aria-hidden />
         </div>
 
-        {normalized ? (
-          <section className={`${styles.glass} ${styles.code} ${styles.in}`} style={delay(0.5)} aria-label="Promoter code">
-            <div className={styles.codeTop}>
-              <div>
-                <div className={styles.codeLabel}>Your code</div>
-                <div className={styles.codeVal}>{normalized}</div>
-              </div>
-              <button type="button" className={styles.copy} data-done={copied} onClick={copyCode}>
-                {copied ? 'Copied' : 'Copy'}
-              </button>
-            </div>
-            <ol className={styles.steps}>
-              <li><span className={styles.n}>1</span><span>Get <b>ChoreMaxx</b> from the App Store</span></li>
-              <li><span className={styles.n}>2</span><span>Open <b>Settings › Promoter code</b></span></li>
-              <li><span className={styles.n}>3</span><span>Enter <b>{normalized}</b></span></li>
-            </ol>
-          </section>
-        ) : null}
+        <div className={styles.t3}>
+          {platform === 'android' ? (
+            <p className={styles.notice}>Android is on the way. Open this link on an iPhone or iPad to get the app today.</p>
+          ) : (
+            <a className={styles.badge} href={storeUrl} aria-label="Download ChoreMaxx on the App Store">
+              <AppleLogo size={30} />
+              <span className={styles.badgeText}>
+                <small>Download on the</small>
+                <b>App Store</b>
+              </span>
+            </a>
+          )}
+        </div>
 
-        <p className={styles.foot}>ChoreMaxx · choremaxx.app</p>
+        {name || normalized ? (
+          <div className={`${styles.extras} ${styles.t4}`}>
+            {name ? <span className={`${styles.glass} ${styles.invite}`}>Invited by {name}</span> : null}
+            {normalized ? (
+              <>
+                <div className={`${styles.glass} ${styles.codeBox}`}>
+                  <span className={styles.codeVal}>{normalized}</span>
+                  <button type="button" className={styles.copy} data-done={copied} onClick={copyCode}>
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+                <p className={styles.hint}>After you install, enter this code in <b>Settings › Promoter code</b>.</p>
+              </>
+            ) : null}
+          </div>
+        ) : null}
       </main>
     </div>
   );
