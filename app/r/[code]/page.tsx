@@ -8,7 +8,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function PromoPage({ params }: { params: Promise<{ code: string }> }) {
+export default async function PromoPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ code: string }>;
+  searchParams: Promise<{ c?: string | string[] }>;
+}) {
   const { code } = await params;
-  return <PromoClient code={code || ''} />;
+  const { c } = await searchParams;
+  return <PromoClient code={code || ''} tag={Array.isArray(c) ? c[0] ?? '' : c ?? ''} />;
 }

@@ -61,7 +61,9 @@ export function demoData() {
   const deletion = [{ reason: 'Switching to another app', n: 3 }, { reason: 'Too expensive', n: 2 }];
   const promoters = [{
     id: 'p1', code: 'crazyfamcrew', name: 'crazyfamcrew', contact: 'Instagram @crazyfamcrew', apple_offer_code: null, notes: 'First promoter (paid influencer).', active: true, created_at: ago(1),
-    clicks: 148, clicks_7d: 148, joined: 9, trials: 7, subscribers: 3, renewals: 0, credit_packs: 2, refunds: 0, revenue: 66.96, via_offer_code: 0,
+    clicks: 148, clicks_7d: 148, joined: 9, trials: 7, subscribers: 3, renewals: 0, credit_packs: 2, refunds: 0, revenue: 66.96, via_offer_code: 1,
+    by_source: { link: 2, paste: 3, picker: 3, apple_offer_code: 1 },
+    by_campaign: [{ campaign: 'story', clicks: 96, joined: 5 }, { campaign: 'bio', clicks: 41, joined: 2 }, { campaign: '', clicks: 11, joined: 2 }],
     recent: [
       { level: 'credits', product: 'medium', amount: 4.99, currency: 'USD', environment: 'Production', at: ago(0, 2), household_code: 'HH-7X3C' },
       { level: 'subscribed', product: 'app.choremaxx.household.premium.yearlyv', amount: 49.99, currency: 'USD', environment: 'Production', at: ago(0, 5), household_code: 'HH-4F7K' },

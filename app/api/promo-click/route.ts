@@ -1,17 +1,27 @@
+import { createHash } from 'node:crypto';
+
 import { NextResponse } from 'next/server';
 
-import { PROMO_SUPABASE_KEY, PROMO_SUPABASE_URL, normalizePromoCode } from '@/lib/promo';
+import { PROMO_SUPABASE_KEY, PROMO_SUPABASE_URL, normalizePromoCode, normalizePromoTag } from '@/lib/promo';
 
 export const runtime = 'nodejs';
 
 /** Counts one visit of choremaxx.app/r/<code> and returns who the promoter is. */
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { code?: string; platform?: string; referrer?: string };
+  const body = (await req.json().catch(() => ({}))) as { code?: string; tag?: string; platform?: string; referrer?: string };
   const code = normalizePromoCode(String(body.code ?? ''));
   if (!code) return NextResponse.json({ ok: false }, { status: 400 });
 
   const platform = ['ios', 'android', 'desktop'].includes(String(body.platform)) ? String(body.platform) : 'other';
   const country = req.headers.get('x-vercel-ip-country') ?? null;
+  const tag = normalizePromoTag(body.tag) || null;
+  // Same visitor within a day counts once. Only a one-way hash leaves this function, never the IP.
+  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim();
+  const ua = req.headers.get('user-agent') ?? '';
+  const day = new Date().toISOString().slice(0, 10);
+  const visitor = ip
+    ? createHash('sha256').update(`${process.env.PROMO_SALT ?? 'choremaxx-promo'}|${day}|${ip}|${ua}`).digest('hex').slice(0, 32)
+    : null;
   let referrer: string | null = null;
   try {
     referrer = body.referrer ? new URL(String(body.referrer)).hostname : null;
@@ -27,12 +37,14 @@ export async function POST(req: Request) {
         Authorization: `Bearer ${PROMO_SUPABASE_KEY}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ p_code: code, p_platform: platform, p_country: country, p_referrer: referrer }),
+      body: JSON.stringify({ p_code: code, p_platform: platform, p_country: country, p_referrer: referrer, p_campaign: tag, p_visitor: visitor }),
       cache: 'no-store',
     });
-    const data = (await res.json().catch(() => null)) as { ok?: boolean; code?: string; name?: string } | null;
+    const data = (await res.json().catch(() => null)) as
+      | { ok?: boolean; code?: string; name?: string; click?: string; offer_code?: string | null }
+      | null;
     if (!res.ok || !data?.ok) return NextResponse.json({ ok: false });
-    return NextResponse.json({ ok: true, code: data.code, name: data.name });
+    return NextResponse.json({ ok: true, code: data.code, name: data.name, click: data.click, offerCode: data.offer_code ?? null });
   } catch {
     return NextResponse.json({ ok: false });
   }

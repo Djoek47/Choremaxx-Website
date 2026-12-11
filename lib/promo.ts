@@ -19,10 +19,23 @@ export function normalizePromoCode(raw: string): string {
   return /^[a-z0-9][a-z0-9-]{1,30}$/.test(code) ? code : '';
 }
 
-/** App Store link tagged with the promoter's code as Apple campaign (ct). */
-export function promoAppStoreUrl(code: string): string {
+export function normalizePromoTag(raw: string | null | undefined): string {
+  const tag = String(raw ?? '').trim().toLowerCase();
+  return /^[a-z0-9][a-z0-9-]{0,31}$/.test(tag) ? tag : '';
+}
+
+/**
+ * Apple's redeem page for the promoter's offer code: opens the App Store with the offer filled in,
+ * and every subscription made through it is tagged by Apple (credited automatically).
+ */
+export function promoRedeemUrl(offerCode: string): string {
+  return `https://apps.apple.com/redeem?ctx=offercodes&id=${APP_STORE_ID}&code=${encodeURIComponent(offerCode)}`;
+}
+
+/** App Store link tagged with the promoter's code (and link tag) as Apple campaign (ct, max 40). */
+export function promoAppStoreUrl(code: string, tag = ''): string {
   const params = new URLSearchParams({ mt: '8' });
-  if (code) params.set('ct', code);
+  if (code) params.set('ct', (tag ? `${code}-${tag}` : code).slice(0, 40));
   if (APPLE_PROVIDER_TOKEN) params.set('pt', APPLE_PROVIDER_TOKEN);
   return `https://apps.apple.com/app/id${APP_STORE_ID}?${params.toString()}`;
 }
