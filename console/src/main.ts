@@ -297,7 +297,8 @@ type Promoter = {
   id: string; code: string; name: string; contact: string | null; apple_offer_code: string | null; notes: string | null; active: boolean; created_at: string;
   clicks: number; clicks_7d: number; joined: number; trials: number; subscribers: number; renewals: number; credit_packs: number; refunds: number;
   revenue: number; via_offer_code: number; recent: PromoEvent[];
-  by_source: Record<string, number>; by_campaign: { campaign: string; clicks: number; joined: number }[]; per_day: { day: string; clicks: number; joined: number }[];
+  by_source: Record<string, number>; by_campaign: { campaign: string; clicks: number; joined: number; paying: number; revenue: number; cost: number }[];
+  cost: number; costs: { id: number; campaign: string | null; amount: number; currency: string; spent_on: string; note: string | null }[]; per_day: { day: string; clicks: number; joined: number }[];
 };
 type Reply = { id: string; ticket_id: string; at: string; direction: 'in' | 'out'; author: string | null; body: string };
 type ErrorGroup = { fingerprint: string; title: string; source: string; category: string | null; section?: Section | null; total: number; households: number; last_at: string; per_day: number[]; tickets?: string[] | null };
@@ -864,7 +865,24 @@ const V = {
     const SOURCE: Record<string, string> = {
       apple_offer_code: 'Apple offer code (automatic)', link: 'Opened the link with the app', paste: 'Pasted the link (one tap)',
       picker: 'Picked the promoter at setup (one tap)', code: 'Typed the code', other: 'Other',
+      install_referrer: 'Installed from the link (Android, exact)', ip_match: 'Installed from the link (iPhone, same network)',
     };
+    // Return on what was spent: revenue ÷ cost. Revenue is the store price before Apple's/Google's cut.
+    const roi = (rev: number, cost: number) => (cost > 0 ? Number(rev) / Number(cost) : null);
+    const verdict = (rev: number, cost: number, paying: number) => {
+      const r = roi(rev, cost);
+      if (r === null) return `<span class="pill p-muted">${paying ? 'No spend logged' : 'Nothing spent yet'}</span>`;
+      if (r >= 1) return `<span class="pill p-paid">Paying back ${r.toFixed(1)}×</span>`;
+      return `<span class="pill p-lapsed">Not yet · ${Math.round(r * 100)}% back</span>`;
+    };
+    const per = (cost: number, n: number) => (cost > 0 && n > 0 ? money(Number(cost) / n) : '—');
+    // One row per promoter and per tag that has clicks, households or spend.
+    const board = P.flatMap((p) => [
+      { label: esc(p.name), sub: 'all links', joined: p.joined, paying: p.subscribers, revenue: Number(p.revenue), cost: Number(p.cost ?? 0), clicks: p.clicks, top: true },
+      ...(p.by_campaign ?? []).filter((t) => t.campaign && (t.clicks || t.joined || Number(t.cost))).map((t) => ({
+        label: `${esc(p.name)} · <b>${esc(t.campaign)}</b>`, sub: 'tag', joined: t.joined, paying: t.paying, revenue: Number(t.revenue), cost: Number(t.cost), clicks: t.clicks, top: false,
+      })),
+    ]);
     const money = (n: number | null) => (n == null ? '' : `${n < 0 ? '−' : ''}$${Math.abs(Number(n)).toFixed(2)}`);
     const edit = S.editPromoter === null ? null : P.find((p) => p.code === S.editPromoter) ?? null;
     const form = S.editPromoter === null ? '' : `
@@ -880,13 +898,22 @@ const V = {
       <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" name="active" ${edit?.active === false ? '' : 'checked'}> Active</label>
       <div style="margin-top:12px"><button class="btn" type="submit">Save</button></div>
     </form>`;
-    const totals = P.reduce((a, p) => ({ clicks: a.clicks + p.clicks, joined: a.joined + p.joined, subs: a.subs + p.subscribers, rev: a.rev + Number(p.revenue) }), { clicks: 0, joined: 0, subs: 0, rev: 0 });
+    const totals = P.reduce((a, p) => ({ clicks: a.clicks + p.clicks, joined: a.joined + p.joined, subs: a.subs + p.subscribers, rev: a.rev + Number(p.revenue), cost: a.cost + Number(p.cost ?? 0) }), { clicks: 0, joined: 0, subs: 0, rev: 0, cost: 0 });
     return `${form}
     <div class="grid kpis">
       <div class="card kpi"><div class="label">Link clicks</div><div class="value num">${totals.clicks}</div><div class="delta">all promoters</div></div>
       <div class="card kpi"><div class="label">Households joined</div><div class="value num">${totals.joined}</div><div class="delta">through a promoter</div></div>
       <div class="card kpi"><div class="label">Paying through promoters</div><div class="value num">${totals.subs}</div><div class="delta">subscribed at least once</div></div>
-      <div class="card kpi"><div class="label">Promoter revenue</div><div class="value num">$${totals.rev.toFixed(2)}</div><div class="delta">store price, before Apple's cut, refunds taken off</div></div>
+      <div class="card kpi"><div class="label">Revenue vs spent</div><div class="value num">$${totals.rev.toFixed(2)}</div><div class="delta">${totals.cost > 0 ? `spent $${totals.cost.toFixed(2)} · ${(totals.rev / totals.cost).toFixed(1)}× back` : 'log spend below to see the return'}</div></div>
+    </div>
+    <div class="section-title"><h2>Who's paying back</h2><p class="hint">revenue ÷ what you spent, per promoter and per link tag</p></div>
+    <div class="card" style="padding:0;overflow-x:auto">
+      <table class="tbl" style="width:100%;border-collapse:collapse;font-size:14px">
+        <thead><tr style="text-align:left;color:var(--muted)"><th style="padding:12px 16px">Source</th><th>Spent</th><th>Clicks</th><th>Households</th><th>Paying</th><th>Revenue</th><th>Per household</th><th>Per paying</th><th style="padding-right:16px">Verdict</th></tr></thead>
+        <tbody>${board.map((r) => `<tr style="border-top:1px solid var(--line)${r.top ? '' : ';color:var(--muted)'}">
+          <td style="padding:11px 16px">${r.label}</td><td class="num">${r.cost ? money(r.cost) : '—'}</td><td class="num">${r.clicks}</td><td class="num">${r.joined}</td><td class="num">${r.paying}</td>
+          <td class="num">${money(r.revenue)}</td><td class="num">${per(r.cost, r.joined)}</td><td class="num">${per(r.cost, r.paying)}</td><td style="padding-right:16px">${verdict(r.revenue, r.cost, r.paying)}</td></tr>`).join('') || '<tr><td style="padding:16px" colspan="9">No promoters yet.</td></tr>'}</tbody>
+      </table>
     </div>
     <div class="section-title"><h2>Promoters</h2><button class="btn small" type="button" data-promo-edit="">Add promoter</button></div>
     ${P.map((p) => {
@@ -902,12 +929,23 @@ const V = {
           <div class="card kpi"><div class="label">Joined</div><div class="value num">${p.joined}</div><div class="delta">${p.trials} started a trial</div></div>
           <div class="card kpi"><div class="label">Subscribed</div><div class="value num">${p.subscribers}</div><div class="delta">${p.renewals} renewals · ${p.refunds} refunds</div></div>
           <div class="card kpi"><div class="label">Revenue</div><div class="value num">$${Number(p.revenue).toFixed(2)}</div><div class="delta">${p.credit_packs} credit packs included</div></div>
+          <div class="card kpi"><div class="label">Spent</div><div class="value num">${money(Number(p.cost ?? 0))}</div><div class="delta">${verdict(Number(p.revenue), Number(p.cost ?? 0), p.subscribers)}</div></div>
+        </div>
+        <div class="card" style="margin-top:14px"><div class="section-title" style="margin-top:0"><h2>Spend</h2><p class="hint">what you paid this promoter or spent on these ads</p></div>
+          <form class="cost-form" data-code="${esc(p.code)}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
+            <label style="flex:1;min-width:110px">Amount (USD)<input class="input" name="amount" type="number" min="0" step="0.01" required placeholder="250"></label>
+            <label style="flex:1;min-width:120px">Link tag (optional)<input class="input" name="campaign" placeholder="e.g. story"></label>
+            <label style="flex:1;min-width:130px">Date<input class="input" name="spent_on" type="date" value="${new Date().toISOString().slice(0, 10)}"></label>
+            <label style="flex:2;min-width:160px">Note<input class="input" name="note" placeholder="e.g. December post fee"></label>
+            <button class="btn small" type="submit">Add</button>
+          </form>
+          <div class="list" style="margin-top:10px">${(p.costs ?? []).map((k) => `<div class="row"><div class="grow"><div class="title">${money(Number(k.amount))}${k.campaign ? ` · ${esc(k.campaign)}` : ''}</div><div class="meta">${esc(k.spent_on)}${k.note ? ` · ${esc(k.note)}` : ''}</div></div><button class="btn ghost small" type="button" data-cost-del="${k.id}">Remove</button></div>`).join('') || '<p class="empty">No spend logged yet.</p>'}</div>
         </div>
         <div class="grid two" style="margin-top:14px">
           <div class="card"><div class="section-title" style="margin-top:0"><h2>How households were linked</h2></div>
             <div class="list">${Object.keys(p.by_source ?? {}).length ? Object.entries(p.by_source).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="row"><div class="grow"><div class="title">${esc(SOURCE[k] ?? k)}</div></div><span class="num">${n}</span></div>`).join('') : '<p class="empty">No households linked yet.</p>'}</div></div>
           <div class="card"><div class="section-title" style="margin-top:0"><h2>Links by tag</h2><p class="hint">add ?c=story, ?c=bio… to a link</p></div>
-            <div class="list">${(p.by_campaign ?? []).map((t) => `<div class="row"><div class="grow"><div class="title">${t.campaign ? esc(t.campaign) : 'No tag'}</div><div class="meta">${esc(site + p.code + (t.campaign ? `?c=${t.campaign}` : ''))}</div></div><span class="meta">${t.clicks} clicks · ${t.joined} joined</span></div>`).join('') || '<p class="empty">No clicks yet.</p>'}</div>
+            <div class="list">${(p.by_campaign ?? []).map((t) => `<div class="row"><div class="grow"><div class="title">${t.campaign ? esc(t.campaign) : 'No tag'}</div><div class="meta">${t.clicks} clicks · ${t.joined} joined · ${t.paying} paying · ${money(Number(t.revenue))}${Number(t.cost) ? ` · spent ${money(Number(t.cost))}` : ''}</div><div class="meta" style="word-break:break-all;opacity:.75">${esc(site + p.code + (t.campaign ? `?c=${t.campaign}` : ''))}</div></div></div>`).join('') || '<p class="empty">No clicks yet.</p>'}</div>
             <div style="display:flex;gap:8px;margin-top:10px"><input class="input" data-tag-for="${esc(p.code)}" placeholder="New tag, e.g. story-dec12" style="flex:1"><button class="btn ghost small" type="button" data-tag-copy="${esc(p.code)}">Copy link</button></div></div>
         </div>
         <div class="grid two" style="margin-top:14px">
@@ -918,7 +956,7 @@ const V = {
         </div>
       </div>`;
     }).join('') || '<p class="empty">No promoters yet.</p>'}
-    <p class="hint">Clicks come from choremaxx.app/r/&lt;code&gt;. A household counts for a promoter from the first of: the code entered in the app, the link opened on the phone with the app, or the promoter's Apple offer code. Apple's own campaign numbers (App Store Connect › App Analytics › Campaigns) are the second source.</p>`;
+    <p class="hint">Clicks come from choremaxx.app/r/&lt;code&gt;. A household counts for a promoter from the first of: the link opened with the app installed, the first launch after installing from the link (exact on Android, same network on iPhone), or the promoter's Apple offer code. Revenue is the store price before Apple's or Google's cut. Apple's own campaign numbers (App Store Connect › App Analytics › Campaigns) are the second source.</p>`;
   },
 
   errors() {
@@ -1140,7 +1178,7 @@ function subscribeLive() {
 
 // ── Events ──────────────────────────────────────────────────────────────────────────────
 document.addEventListener('click', (e) => {
-  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-go],[data-open],[data-promo-edit],[data-promo-cancel],[data-tag-copy],[data-ticket],[data-ticket-go],[data-filter],[data-store],[data-store-go],[data-section],[data-close],[data-reveal],[data-hide],[data-copy],[data-back],#retry,#close-ticket,#clear-search,#account-btn');
+  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-go],[data-open],[data-promo-edit],[data-promo-cancel],[data-tag-copy],[data-cost-del],[data-ticket],[data-ticket-go],[data-filter],[data-store],[data-store-go],[data-section],[data-close],[data-reveal],[data-hide],[data-copy],[data-back],#retry,#close-ticket,#clear-search,#account-btn');
   const body = document.body;
   if (body.classList.contains('show-account') && t?.id !== 'account-btn' && !(e.target as HTMLElement).closest('.rail-foot')) {
     body.classList.remove('show-account');
@@ -1150,6 +1188,15 @@ document.addEventListener('click', (e) => {
   if (t.id === 'account-btn') { document.body.classList.toggle('show-account'); return; }
   if (t.dataset.promoEdit !== undefined) { S.editPromoter = t.dataset.promoEdit; render(); window.scrollTo({ top: 0 }); return; }
   if ('promoCancel' in t.dataset) { S.editPromoter = null; render(); return; }
+  if (t.dataset.costDel) {
+    void sb!.rpc('console_promo_cost_delete', { p_id: Number(t.dataset.costDel) }).then(async ({ error }) => {
+      if (error) { toast(`Couldn’t remove: ${error.message}`); return; }
+      await loadPromoters().catch(() => undefined);
+      render();
+      toast('Removed');
+    });
+    return;
+  }
   if (t.dataset.tagCopy) {
     const input = document.querySelector<HTMLInputElement>(`[data-tag-for="${t.dataset.tagCopy}"]`);
     const tag = (input?.value ?? '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
@@ -1221,6 +1268,21 @@ async function setStatus(status: Ticket['status'], quiet = false) {
 document.addEventListener('submit', async (e) => {
   e.preventDefault();
   const form = e.target as HTMLFormElement;
+  if (form.classList.contains('cost-form')) {
+    const f = new FormData(form);
+    const { error } = await sb!.rpc('console_promo_cost_add', {
+      p_code: form.dataset.code ?? '',
+      p_amount: Number(f.get('amount') ?? 0),
+      p_campaign: String(f.get('campaign') ?? '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || null,
+      p_spent_on: String(f.get('spent_on') ?? '') || null,
+      p_note: String(f.get('note') ?? '') || null,
+    });
+    if (error) { toast(`Couldn’t save: ${error.message}`); return; }
+    await loadPromoters().catch(() => undefined);
+    render();
+    toast('Spend added');
+    return;
+  }
   if (form.id === 'promoter-form') {
     const f = new FormData(form);
     const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
