@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <LegalDocument title="Privacy Policy" lastUpdated="2026-07-20">
+    <LegalDocument title="Privacy Policy" lastUpdated="2026-12-11">
       <p>
         <strong>Choremaxx ("we", "our")</strong> is an AI household operating system. This policy explains what we
         collect and how we use it.
@@ -33,6 +33,12 @@ export default function PrivacyPolicy() {
         <li>
           <strong>Usage analytics:</strong> feature events that help improve Choremaxx (task completion, Poppins
           interactions).
+        </li>
+        <li>
+          <strong>Invite links:</strong> when you open a promoter&apos;s link (choremaxx.app/r/…), we count the visit
+          with your approximate country, device type and the site you came from. Your network (IP) address is turned
+          into a one-way code and kept for 72 hours, only so we can credit the person who invited you when you open the
+          app. We do not sell it or use it for advertising.
         </li>
       </ul>
 
