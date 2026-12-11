@@ -148,13 +148,6 @@
 .badgeText b { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
 
 .badgeCol { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.offer {
-  display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px;
-  font-size: 13px; font-weight: 650; color: #ffd9a8;
-  background: linear-gradient(180deg, rgba(255, 190, 120, 0.16), rgba(255, 150, 90, 0.08));
-  border: 1px solid rgba(255, 190, 120, 0.3);
-}
-.offer::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ffc98a; box-shadow: 0 0 10px #ffb070; }
 .notice { margin: 0; max-width: 300px; font-size: 15.5px; font-weight: 600; color: rgba(255, 255, 255, 0.82); line-height: 1.45; }
 
 /* ── Liquid-glass card: invite + code ──────────────────────────────────────── */

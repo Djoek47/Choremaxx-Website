@@ -113,7 +113,7 @@ export default function PromoClient({ code, tag }: { code: string; tag: string }
                   className={styles.badge}
                   href={storeUrl}
                   onClick={goToStore}
-                  aria-label={info.offerCode ? 'Get the offer on the App Store' : 'Download ChoreMaxx on the App Store'}
+                  aria-label="Download ChoreMaxx on the App Store"
                 >
                   <AppleLogo size={30} />
                   <span className={styles.badgeText}>
@@ -122,7 +122,6 @@ export default function PromoClient({ code, tag }: { code: string; tag: string }
                   </span>
                 </a>
               </span>
-              {info.offerCode ? <span className={styles.offer}>Your invite includes an offer</span> : null}
             </div>
           )}
         </div>
