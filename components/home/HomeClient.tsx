@@ -27,7 +27,7 @@ const PILLS: [string, string][] = [
   ['poppins', 'Poppins'], ['home', 'Shared devices'], ['book', 'Homework tab'], ['sunrise', 'Recess mode'],
 ];
 
-const TOUR: ScreenKey[] = ['tasks', 'rewards', 'rankings', 'groceries', 'shopping', 'trips', 'poppins', 'health', 'inbox'];
+const TOUR: ScreenKey[] = ['tasks', 'rewards', 'rankings', 'groceries', 'trips', 'poppins', 'health', 'inbox'];
 
 const POINTS = [
   { moji: 'sparkles', label: 'Instant XP', back: 'They tap Complete. Points land.', tint: 'var(--tint-2)' },

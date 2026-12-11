@@ -36,7 +36,7 @@ export const SCREENS: Record<ScreenKey, ScreenInfo> = {
   },
   tasks: {
     key: 'tasks', src: '/screens/tasks.webp', ratio: STORE, moji: 'broom', tint: 'var(--tint-1)',
-    title: 'Everyone’s own list', line: 'Each kid sees their tasks and the XP on them.',
+    title: 'Everyone’s Got their list', line: 'Each kid sees their tasks and the XP on them.',
     alt: 'ChoreMaxx Tasks: chores and homework, each with XP',
     spots: [
       { x: 50, y: 12, label: 'Chores and homework, apart' },
@@ -57,7 +57,7 @@ export const SCREENS: Record<ScreenKey, ScreenInfo> = {
   },
   rankings: {
     key: 'rankings', src: '/screens/rankings.webp', ratio: STORE, moji: 'crown', tint: 'var(--tint-2)',
-    title: 'Somebody wins the week', line: 'The Week’s Crown, the Monthly Sovereign, and a record.',
+    title: 'Gain XP, Win the week', line: 'The Week’s Crown, the Monthly Sovereign, and a record.',
     alt: 'ChoreMaxx Rankings: The Week’s Crown leaderboard',
     spots: [
       { x: 27, y: 38, label: 'The Week’s Crown' },
@@ -67,7 +67,7 @@ export const SCREENS: Record<ScreenKey, ScreenInfo> = {
   },
   groceries: {
     key: 'groceries', src: '/screens/groceries.webp', ratio: STORE, moji: 'cart', tint: 'var(--tint-5)',
-    title: 'A list that sorts itself', line: 'Type “milk.” It lands in Dairy & Eggs.',
+    title: 'Smart Shopping list', line: 'Type “milk.” It lands in Dairy & Eggs.',
     alt: 'ChoreMaxx Groceries: a shared list, sorted by aisle',
     spots: [
       { x: 40, y: 19, label: 'Add anything' },
@@ -87,7 +87,7 @@ export const SCREENS: Record<ScreenKey, ScreenInfo> = {
   },
   trips: {
     key: 'trips', src: '/screens/trips.webp', ratio: RAW, moji: 'car', tint: 'var(--tint-3)',
-    title: 'One drive, every errand', line: 'Poppins puts the day’s stops into one route.',
+    title: 'Schedule your Errands Poppins AI Assistance', line: 'Poppins puts the day’s stops into one route.',
     alt: 'ChoreMaxx Smart Trips: plan the day’s errands in one drive',
     spots: [
       { x: 50, y: 12, label: 'Calendar & itineraries' },
