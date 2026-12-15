@@ -54,7 +54,7 @@ export default function FeatureGrid() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={s.src} alt={s.alt} width={600} height={Math.round(600 / s.ratio)} style={{ aspectRatio: `${s.ratio}` }} loading="lazy" decoding="async" />
                 </div>
-                <span className="absolute top-5 right-5 w-9 h-9 rounded-full flex items-center justify-center" style={{ background: 'var(--bg)', color: 'var(--p)' }} aria-hidden>
+                <span className="absolute top-5 right-5 w-9 h-9 rounded-full flex items-center justify-center" style={{ background: 'var(--bg)', color: 'var(--p-ink)' }} aria-hidden>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
                 </span>
               </div>

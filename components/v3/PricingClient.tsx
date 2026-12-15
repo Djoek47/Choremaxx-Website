@@ -37,7 +37,7 @@ function Faq({ q, a }: { q: string; a: string }) {
     <div className="rounded-[22px] overflow-hidden" style={{ background: 'var(--bgs)', border: '1px solid var(--bd)', boxShadow: '0 4px 0 var(--bd)' }}>
       <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-base font-extrabold" style={{ color: 'var(--tx)' }}>
         {q}
-        <span className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-300" style={{ background: 'var(--pl)', color: 'var(--p)', transform: open ? 'rotate(45deg)' : 'none' }}>
+        <span className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-300" style={{ background: 'var(--pl)', color: 'var(--p-ink)', transform: open ? 'rotate(45deg)' : 'none' }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
         </span>
       </button>
@@ -61,7 +61,7 @@ export default function PricingClient() {
         </div>
 
         <div className="relative w-full max-w-md rounded-[36px] p-8 sm:p-10 flex flex-col items-center text-center gap-4 inv-panel" style={{ background: 'var(--inv-bg)', boxShadow: '0 8px 0 var(--inv-panel-2), 0 50px 80px -40px color-mix(in srgb, var(--inv-bg) 70%, transparent)' }}>
-          <span className="absolute -top-4 rounded-full px-4 py-1.5 text-sm font-extrabold text-white transition-all duration-300" style={{ background: 'var(--p)', boxShadow: '0 3px 0 var(--p-d)', opacity: yearly ? 1 : 0, transform: yearly ? 'none' : 'translateY(8px) scale(.9)' }}>
+          <span className="absolute -top-4 rounded-full px-4 py-1.5 text-sm font-extrabold text-white transition-all duration-300" style={{ background: 'var(--p-btn)', boxShadow: '0 3px 0 var(--p-d)', opacity: yearly ? 1 : 0, transform: yearly ? 'none' : 'translateY(8px) scale(.9)' }}>
             40% off
           </span>
           <span className="floaty"><Moji name={yearly ? 'crown' : 'seedling'} size={56} /></span>
@@ -106,7 +106,7 @@ export default function PricingClient() {
               <div className="rounded-[22px] p-5 flex flex-col gap-3" style={{ background: 'var(--bgs)', border: '1px solid var(--bd)', boxShadow: '0 4px 0 var(--bd)' }}>
                 <div className="flex items-baseline justify-between">
                   <span className="text-2xl font-extrabold" style={{ letterSpacing: '-0.03em' }}>{p.n.toLocaleString()}</span>
-                  <span className="text-base font-extrabold" style={{ color: 'var(--p)' }}>{p.price}</span>
+                  <span className="text-base font-extrabold" style={{ color: 'var(--p-ink)' }}>{p.price}</span>
                 </div>
                 <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'var(--track)' }}>
                   <div className="h-full rounded-full" style={{ width: `${p.fill}%`, background: 'linear-gradient(90deg, #B39DFF, #F06292)' }} />

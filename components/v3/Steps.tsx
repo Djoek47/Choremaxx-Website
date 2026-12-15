@@ -46,7 +46,7 @@ export default function Steps() {
             <span
               aria-hidden
               className="absolute left-0 min-[900px]:left-1/2 top-0 min-[900px]:top-1/2 min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2 z-10 w-14 h-14 rounded-full flex items-center justify-center text-xl font-extrabold text-white transition-all duration-500"
-              style={{ background: reached ? s.color : 'var(--track)', boxShadow: reached ? `0 0 0 6px var(--bg), 0 0 0 9px ${s.color}55` : '0 0 0 6px var(--bg)', transform: reached ? undefined : 'scale(.85)' }}
+              style={{ color: reached ? '#fff' : 'var(--tx)', background: reached ? s.color : 'var(--track)', boxShadow: reached ? `0 0 0 6px var(--bg), 0 0 0 9px ${s.color}55` : '0 0 0 6px var(--bg)', transform: reached ? undefined : 'scale(.85)' }}
             >
               {i + 1}
             </span>

@@ -31,7 +31,7 @@ export default function SuggestPage() {
           />
           <p className="text-sm leading-relaxed" style={{ color: 'var(--txm)' }}>
             Need help with an account or bug instead?{' '}
-            <Link href="/support" style={{ color: 'var(--p)', fontWeight: 650 }}>
+            <Link href="/support" style={{ color: 'var(--p-ink)', fontWeight: 650 }}>
               Contact support
             </Link>
             .

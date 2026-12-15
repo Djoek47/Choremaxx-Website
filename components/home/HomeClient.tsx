@@ -100,7 +100,7 @@ export default function HomeClient() {
               </div>
               <h1 className="text-balance hero-in" style={{ animationDelay: '.12s' }}>
                 Your house. Your{' '}
-                <span className="whitespace-nowrap"><span className="relative inline-block" style={{ color: 'var(--p)' }}>
+                <span className="whitespace-nowrap"><span className="relative inline-block" style={{ color: 'var(--p-ink)' }}>
                   rules
                   <svg aria-hidden className="absolute left-0 -bottom-2 w-full" height="14" viewBox="0 0 200 14" preserveAspectRatio="none">
                     <path className="draw" d="M3 9 C 50 2, 120 2, 197 8" stroke="var(--sec)" strokeWidth="6" fill="none" strokeLinecap="round" />
@@ -243,7 +243,7 @@ export default function HomeClient() {
                 <details className="group rounded-[22px] px-5 py-4" style={{ background: 'var(--bg)', border: '1px solid var(--bd)', boxShadow: '0 4px 0 var(--bd)' }}>
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4" style={{ color: 'var(--tx)' }}>
                     <h3 className="text-base font-extrabold" style={{ color: 'var(--tx)' }}>{f.q}</h3>
-                    <span className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-open:rotate-45" style={{ background: 'var(--pl)', color: 'var(--p)' }} aria-hidden>
+                    <span className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-open:rotate-45" style={{ background: 'var(--pl)', color: 'var(--p-ink)' }} aria-hidden>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
                     </span>
                   </summary>

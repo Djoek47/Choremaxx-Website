@@ -36,7 +36,7 @@ export default function PageShellV2({
           style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 'clamp(36px, 8vw, 96px)', paddingBottom: 40 }}
         >
           {kicker ? (
-            <p style={{ margin: 0, fontSize: 11.5, fontWeight: 650, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--p)' }}>{kicker}</p>
+            <p style={{ margin: 0, fontSize: 11.5, fontWeight: 650, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--p-ink)' }}>{kicker}</p>
           ) : null}
           <h1 style={{ margin: 0, fontSize: 'clamp(34px,4.6vw,62px)', fontWeight: 700, letterSpacing: '-.045em', lineHeight: 1.04, color: 'var(--tx)', textWrap: 'balance' }}>
             {heading}

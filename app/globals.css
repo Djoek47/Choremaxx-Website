@@ -692,3 +692,29 @@ html[data-platform='android'] .pg-android { opacity: 1; }
 @media (max-width: 480px) {
   .about-body > div > div:first-child { padding: 24px !important; border-radius: 24px !important; }
 }
+
+/* ── Legibility guard ────────────────────────────────────────────────────
+ * Every text colour below was checked at WCAG AA (4.5:1) against the page,
+ * card and footer surfaces of all four palettes, day and night.
+ * --p-ink / --sec-ink = brand colours darkened (day) or lightened (night)
+ * for text and links; --p-btn = fill behind white button text. */
+html { --p-ink: color-mix(in srgb, var(--p) 75%, #fff); --sec-ink: var(--sec); --p-btn: #be4f2a; }
+html[data-palette='coral'] { --p-btn: #be4f2a; }
+html[data-palette='sky'] { --p-btn: #2e74ba; }
+html[data-palette='citrus'] { --p-btn: #996619; }
+html[data-palette='berry'] { --p-btn: #6d66be; }
+
+html[data-palette='coral'][data-appearance='day'], html[data-palette='coral']:not([data-appearance]) { --p-ink: #a44424; --sec-ink: #7d5d1b; --txm: #536578; }
+html[data-palette='sky'][data-appearance='day'],   html[data-palette='sky']:not([data-appearance])   { --p-ink: #28639f; --sec-ink: #7a5b1a; --txm: #516375; }
+html[data-palette='citrus'][data-appearance='day'], html[data-palette='citrus']:not([data-appearance]) { --p-ink: #865916; --sec-ink: #712b13; --txm: #845b3e; }
+html[data-palette='berry'][data-appearance='day'], html[data-palette='berry']:not([data-appearance]) { --p-ink: #5e58a4; --sec-ink: #855269; --txm: #675b83; }
+
+.eyebrow, .text-primary { color: var(--p-ink) !important; }
+.wordmark .w-maxx { color: var(--p-ink) !important; }
+.wordmark .w-chore { color: var(--sec-ink) !important; }
+.btn-primary { background: var(--p-btn) !important; box-shadow: 0 4px 0 color-mix(in srgb, var(--p-btn) 70%, #000), 0 14px 26px -10px color-mix(in srgb, var(--p-btn) 55%, transparent) !important; }
+.btn-primary:hover { background: color-mix(in srgb, var(--p-btn) 88%, #000) !important; }
+.tour-chip[aria-checked='true'], .tour-chip[aria-selected='true'] { background: var(--p-btn); border-color: var(--p-btn); }
+.btn-store-kicker { opacity: 0.9; }
+/* App Store badge on always-dark panels (pricing, download) */
+.inv-panel .btn-store { --store-fg: var(--inv-fg); }

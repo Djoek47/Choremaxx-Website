@@ -43,7 +43,7 @@ export default function DeleteAccountPage() {
             <ol className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
               {IN_APP.map((t, i) => (
                 <li key={t} className="flex items-center gap-3 rounded-[18px] px-4 py-3" style={{ background: 'var(--bg)', border: '1px solid var(--bd)' }}>
-                  <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-extrabold text-white flex-shrink-0" style={{ background: 'var(--p)' }}>{i + 1}</span>
+                  <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-extrabold text-white flex-shrink-0" style={{ background: 'var(--p-btn)' }}>{i + 1}</span>
                   <span className="text-sm font-bold" style={{ color: 'var(--tx)' }}>{t}</span>
                 </li>
               ))}
@@ -59,7 +59,7 @@ export default function DeleteAccountPage() {
           </Rise>
           <Rise from="pop"><DeleteRequest /></Rise>
           <p className="text-center text-sm font-semibold mt-5" style={{ color: 'var(--txm)' }}>
-            Prefer email? Write to <a href="mailto:privacy@choremaxx.app" style={{ color: 'var(--p)' }}>privacy@choremaxx.app</a> from the address on your account with the subject “Delete my account”.
+            Prefer email? Write to <a href="mailto:privacy@choremaxx.app" style={{ color: 'var(--p-ink)' }}>privacy@choremaxx.app</a> from the address on your account with the subject “Delete my account”.
             We check every request and finish within 30 days.
           </p>
         </section>
@@ -93,7 +93,7 @@ export default function DeleteAccountPage() {
           <h2 style={{ fontSize: 'clamp(1.3rem, 2.4vw, 1.7rem)' }}>Just want some data gone?</h2>
           <p className="text-base font-semibold" style={{ color: 'var(--txm)' }}>
             To have specific data removed without deleting your account, email{' '}
-            <a href="mailto:privacy@choremaxx.app" style={{ color: 'var(--p)' }}>privacy@choremaxx.app</a> and say what you want gone.
+            <a href="mailto:privacy@choremaxx.app" style={{ color: 'var(--p-ink)' }}>privacy@choremaxx.app</a> and say what you want gone.
           </p>
           <p className="text-sm" style={{ color: 'var(--txm)' }}>ChoreMaxx is made by Mytikas 73 Inc.</p>
         </Rise>

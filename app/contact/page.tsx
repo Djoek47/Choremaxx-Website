@@ -33,7 +33,7 @@ export default function ContactPage() {
             >
               <p className="text-base font-extrabold" style={{ color: 'var(--tx)' }}>{d.title}</p>
               <p className="text-sm leading-relaxed" style={{ color: 'var(--txm)' }}>{d.body}</p>
-              <a href={`mailto:${d.mail}`} className="text-sm font-bold" style={{ color: 'var(--p)' }}>{d.mail}</a>
+              <a href={`mailto:${d.mail}`} className="text-sm font-bold" style={{ color: 'var(--p-ink)' }}>{d.mail}</a>
             </div>
           ))}
           <div
@@ -58,7 +58,7 @@ export default function ContactPage() {
             </h2>
             <p className="text-sm mt-2 leading-relaxed" style={{ color: 'var(--txm)' }}>
               Goes to support@choremaxx.app. For a product idea, use{' '}
-              <Link href="/suggest" style={{ color: 'var(--p)', fontWeight: 650 }}>
+              <Link href="/suggest" style={{ color: 'var(--p-ink)', fontWeight: 650 }}>
                 Suggest an improvement
               </Link>{' '}
               instead.

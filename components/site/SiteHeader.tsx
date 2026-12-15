@@ -72,8 +72,8 @@ export default function SiteHeader() {
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 9, flexShrink: 0, zIndex: 1 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={logo} alt="" width={30} height={30} style={{ display: 'block' }} />
-          <span style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-.03em', color: 'var(--sec)' }}>
-            chore<span style={{ color: 'var(--p)' }}>maxx</span>
+          <span style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-.03em', color: 'var(--sec-ink)' }}>
+            chore<span style={{ color: 'var(--p-ink)' }}>maxx</span>
           </span>
         </Link>
 

@@ -52,7 +52,7 @@ export default function LandingPage({ page }: { page: Landing }) {
                 <details className="group rounded-[22px] px-5 py-4" style={{ background: 'var(--bg)', border: '1px solid var(--bd)', boxShadow: '0 4px 0 var(--bd)' }}>
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-extrabold" style={{ color: 'var(--tx)' }}>
                     <h3 className="text-base font-extrabold" style={{ color: 'var(--tx)' }}>{f.q}</h3>
-                    <span className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-open:rotate-45" style={{ background: 'var(--pl)', color: 'var(--p)' }} aria-hidden>
+                    <span className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-open:rotate-45" style={{ background: 'var(--pl)', color: 'var(--p-ink)' }} aria-hidden>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
                     </span>
                   </summary>

@@ -26,7 +26,7 @@ export default function Download() {
             <span className="w-16 h-16 rounded-[20px] flex items-center justify-center" style={{ background: 'var(--inv-panel-2)', color: 'var(--inv-fg)' }}><AppleLogo size={30} /></span>
             <div>
               <h2 className="text-3xl font-extrabold" style={{ color: 'var(--inv-fg)' }}>iPhone & iPad</h2>
-              <span className="inline-flex items-center gap-1.5 mt-2 rounded-full px-3 py-1 text-xs font-extrabold" style={{ background: '#2E9E74', color: '#fff' }}>
+              <span className="inline-flex items-center gap-1.5 mt-2 rounded-full px-3 py-1 text-xs font-extrabold" style={{ background: '#1F7A58', color: '#fff' }}>
                 <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> Live
               </span>
             </div>

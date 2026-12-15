@@ -33,15 +33,15 @@ export default function SupportPage() {
           <div className="pt-4" style={{ borderTop: '1px solid var(--bd)' }}>
             <p className="text-sm leading-relaxed" style={{ color: 'var(--txm)' }}>
               Or email{' '}
-              <a href="mailto:support@choremaxx.app" style={{ color: 'var(--p)', fontWeight: 650 }}>
+              <a href="mailto:support@choremaxx.app" style={{ color: 'var(--p-ink)', fontWeight: 650 }}>
                 support@choremaxx.app
               </a>
               {' · '}
-              <a href="mailto:privacy@choremaxx.app" style={{ color: 'var(--p)', fontWeight: 650 }}>
+              <a href="mailto:privacy@choremaxx.app" style={{ color: 'var(--p-ink)', fontWeight: 650 }}>
                 privacy@choremaxx.app
               </a>
               {' · '}
-              <Link href="/suggest" style={{ color: 'var(--p)', fontWeight: 650 }}>
+              <Link href="/suggest" style={{ color: 'var(--p-ink)', fontWeight: 650 }}>
                 Suggest an improvement
               </Link>
             </p>

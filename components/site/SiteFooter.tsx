@@ -50,8 +50,8 @@ export default function SiteFooter() {
             <span style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={logo} alt="" width={28} height={28} style={{ display: 'block' }} />
-              <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-.03em', color: 'var(--sec)' }}>
-                chore<span style={{ color: 'var(--p)' }}>maxx</span>
+              <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-.03em', color: 'var(--sec-ink)' }}>
+                chore<span style={{ color: 'var(--p-ink)' }}>maxx</span>
               </span>
             </span>
             <p className="prose-measure" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'var(--txm)' }}>

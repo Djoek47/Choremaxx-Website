@@ -116,7 +116,7 @@ export default function DeadlineDemo() {
           ) : null}
 
           {o.key === 'expired' && rescued ? (
-            <p style={{ margin: '16px 0 0', paddingTop: 16, borderTop: '1px solid var(--bd)', fontSize: 13.5, fontWeight: 600, color: 'var(--p)' }}>
+            <p style={{ margin: '16px 0 0', paddingTop: 16, borderTop: '1px solid var(--bd)', fontSize: 13.5, fontWeight: 600, color: 'var(--p-ink)' }}>
               Saved. 210 XP gone.
             </p>
           ) : null}
@@ -129,7 +129,7 @@ export default function DeadlineDemo() {
         <div>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 8 }}>
             <span style={{ fontSize: 12.5, fontWeight: 650, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--txm)' }}>XP this week</span>
-            <span style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-.04em', color: 'var(--p)' }}>{o.weekXp}</span>
+            <span style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-.04em', color: 'var(--p-ink)' }}>{o.weekXp}</span>
           </div>
           <div style={{ height: 8, borderRadius: 999, background: 'color-mix(in srgb,var(--bg) 80%,transparent)', overflow: 'hidden' }}>
             <div style={{ height: '100%', borderRadius: 999, background: o.tone, width: `${o.bar}%`, transition: 'width .6s cubic-bezier(.22,1,.36,1), background .45s' }} />
